@@ -45,9 +45,15 @@
         <label for="term">Loan term (years)</label>
         <select id="term" name="term">
           <option value="">Select a term</option>
-          <option value="1">1</option><option value="3">3</option><option value="5">5</option>
+          <option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option>
         </select>
         <div class="err" id="term-err">Select a loan term.</div>
+
+        <label for="purpose">Loan purpose</label>
+        <select id="purpose" name="purpose">
+          <option value="">Select a purpose (optional)</option>
+          <option>Home improvement</option><option>Car</option><option>Education</option><option>Other</option>
+        </select>
 
         <label for="age">Age</label>
         <input id="age" name="age" type="number">
