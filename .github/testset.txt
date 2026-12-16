@@ -1,3 +1,4 @@
 # Test Manager test set this branch runs in the pipeline: put its key on the first line that does not
 # start with '#' (for example VERS:12). No key -> repository variable TM_REGRESSION_TESTSET_KEY.
 # main: the full regression set of the current version
+UBL:9
