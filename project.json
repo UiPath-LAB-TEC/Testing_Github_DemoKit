@@ -12,7 +12,7 @@
   "entitiesStores": [],
   "schemaVersion": "4.1",
   "studioVersion": "27.0.208.0",
-  "projectVersion": "1.0.0",
+  "projectVersion": "2.0.0",
   "runtimeOptions": {
     "autoDispose": false,
     "netFrameworkLazyLoading": false,
@@ -75,6 +75,13 @@
         "testCaseType": "TestCase",
         "executionTemplateInvokeIsolated": false,
         "fileName": "Tests\\DeclineLoanAbove100000.xaml"
+      },
+      {
+        "editingStatus": "Publishable",
+        "testCaseId": "75ab3fe8-7164-4938-8a15-a7c40fd23efd",
+        "testCaseType": "TestCase",
+        "executionTemplateInvokeIsolated": false,
+        "fileName": "Tests\\DeclineWhenRepaymentsExceed40PercentOfIncome.xaml"
       }
     ],
     "saveToCloud": false

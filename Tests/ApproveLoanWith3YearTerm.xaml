@@ -35,7 +35,7 @@
       <Variable x:TypeArguments="x:String" Name="decisionReason" />
     </Sequence.Variables>
     <Sequence DisplayName="... Given" sap2010:WorkflowViewState.IdRef="Sequence_2">
-      <ui:LogMessage DisplayName="Log test data" Level="Info" Message="[&quot;Applicant: 50000 over 3 years, age 35, at &quot; &amp; in_AppUrl]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
+      <ui:LogMessage DisplayName="Log test data" Level="Info" Message="[&quot;Applicant: 50000 over 3 years, income 120000, age 35, at &quot; &amp; in_AppUrl]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
     </Sequence>
     <Sequence DisplayName="... When" sap2010:WorkflowViewState.IdRef="Sequence_3">
       <ui:InvokeWorkflowFile DisplayName="Apply for a loan (ApplyForLoan.xaml)" UnSafe="False" WorkflowFileName="Workflows\ApplyForLoan.xaml" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1">
@@ -45,6 +45,7 @@
           <InArgument x:TypeArguments="x:String" x:Key="in_Password">Welcome1</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Amount">50000</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Term">3</InArgument>
+          <InArgument x:TypeArguments="x:String" x:Key="in_Income">120000</InArgument>
           <InArgument x:TypeArguments="x:String" x:Key="in_Age">35</InArgument>
           <OutArgument x:TypeArguments="x:String" x:Key="out_Status">[loanStatus]</OutArgument>
           <OutArgument x:TypeArguments="x:String" x:Key="out_Reason">[decisionReason]</OutArgument>
