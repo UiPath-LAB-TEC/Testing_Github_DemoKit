@@ -1,0 +1,9 @@
+{
+  "issueKeyTestcaseValues": {},
+  "testManagerBasePath": "https://staging.uipath.com/uipathlabstestcloud/Demos/testmanager_",
+  "defaultProject": {
+    "id": "0ed417e4-161e-0c00-7d3b-0b4a7dc4a8a4",
+    "name": "UiBank Loans - App Versions",
+    "key": "UBL"
+  }
+}
