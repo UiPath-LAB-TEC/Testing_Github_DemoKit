@@ -1,0 +1,13 @@
+﻿{
+  "Name": "UiBank Loans",
+  "Description": "Fictitious UiBank Loans web app, deployed per Git branch on GitHub Pages",
+  "Type": "App",
+  "Id": "XiNUYT1qGEyko_163ie6NA",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/XiNUYT1qGEyko_163ie6NA",
+  "Created": "2026-12-16T22:53:34.9096167Z",
+  "Updated": "2026-12-16T22:53:34.9096167Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

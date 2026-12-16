@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Decision Reason Text",
+  "Description": "Value cell of the Reason row in the application result table",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "Dfk66euuMESLajX7t7KnjQ",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/Dfk66euuMESLajX7t7KnjQ",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:57:47.1031819Z",
+  "Updated": "2026-12-16T22:57:47.1031819Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

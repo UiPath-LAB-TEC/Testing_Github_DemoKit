@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Sign In Button",
+  "Description": "Sign in button at the bottom of the Sign in card",
+  "Type": "Element",
+  "TaxonomyType": "Button",
+  "Id": "2XqvTpqB00mwJRU4nh26hQ",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/2XqvTpqB00mwJRU4nh26hQ",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:54:04.6420939Z",
+  "Updated": "2026-12-16T22:54:04.6420939Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

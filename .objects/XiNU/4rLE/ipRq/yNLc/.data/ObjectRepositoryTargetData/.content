@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-16"?>
+<ObjectRepositoryTargetData ContentHash="97DHkXUQgEWjgZ78vekaXg" xmlns="http://schemas.uipath.com/workflow/activities/uix" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ObjectRepositoryTargetData.Data>
+    <TargetAnchorable x:Key="TargetAnchorable" BrowserURL="127.0.0.1/v3" DesignTimeRectangle="1511, 1397, 846, 87" DesignTimeScaleFactor="2.25" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='loanForm' tag='FORM' /&gt;&lt;webctrl id='income' tag='INPUT' /&gt;" Guid="a0577f75-0c41-4538-af2c-ea56cfec0417" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive">
+      <TargetAnchorable.Anchors>
+        <scg:List x:TypeArguments="ITarget" Capacity="0" />
+      </TargetAnchorable.Anchors>
+      <imageRef attrName="InformativeScreenshot" originalValue="b5ae676547b6b18e0720cc0c0643341f.jpg" xmlns="">08j4AXQIFsU-2i1u4EiVHvg</imageRef>
+    </TargetAnchorable>
+  </ObjectRepositoryTargetData.Data>
+</ObjectRepositoryTargetData>

@@ -1,0 +1,8 @@
+# Studio: machine-local folders
+.local/
+.screenshots/
+.settings/
+.project/
+*.nupkg
+# Pipeline output
+tm-results/

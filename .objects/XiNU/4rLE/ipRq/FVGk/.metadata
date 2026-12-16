@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Username Input",
+  "Description": "Username text box on the Sign in card",
+  "Type": "Element",
+  "TaxonomyType": "Input",
+  "Id": "FVGkd7idk0qjm4jSKCskhA",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/FVGkd7idk0qjm4jSKCskhA",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:54:04.4487245Z",
+  "Updated": "2026-12-16T22:54:04.4487245Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

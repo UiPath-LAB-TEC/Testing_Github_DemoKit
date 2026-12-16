@@ -1,0 +1,87 @@
+{
+  "name": "UiBankLoanTests",
+  "projectId": "bee1a2f2-d655-4be6-b62d-fc1a135e90a9",
+  "description": "UiBank Loans: tests for every version of the app (one Git branch per app version)",
+  "main": "",
+  "dependencies": {
+    "UiPath.System.Activities": "[26.12.0]",
+    "UiPath.Testing.Activities": "[26.10.0]",
+    "UiPath.UIAutomation.Activities": "[26.10.11]"
+  },
+  "webServices": [],
+  "entitiesStores": [],
+  "schemaVersion": "4.1",
+  "studioVersion": "27.0.208.0",
+  "projectVersion": "1.0.0",
+  "runtimeOptions": {
+    "autoDispose": false,
+    "netFrameworkLazyLoading": false,
+    "isPausable": false,
+    "isAttended": false,
+    "requiresUserInteraction": false,
+    "supportsPersistence": false,
+    "workflowSerialization": "NewtonsoftJson",
+    "excludedLoggedData": [
+      "Private:*",
+      "*password*"
+    ],
+    "executionType": "Workflow",
+    "readyForPiP": false,
+    "startsInPiP": false,
+    "mustRestoreAllDependencies": true,
+    "pipType": "ChildSession"
+  },
+  "designOptions": {
+    "projectProfile": "Developement",
+    "outputType": "Tests",
+    "libraryOptions": {
+      "privateWorkflows": []
+    },
+    "processOptions": {
+      "ignoredFiles": []
+    },
+    "fileInfoCollection": [
+      {
+        "editingStatus": "Publishable",
+        "testCaseId": "de3c2511-1376-4198-a444-e1850906560c",
+        "testCaseType": "TestCase",
+        "executionTemplateInvokeIsolated": false,
+        "fileName": "Tests\\ApproveLoanWith3YearTerm.xaml"
+      },
+      {
+        "editingStatus": "Publishable",
+        "testCaseId": "05c61422-020e-454f-8d01-be234ebe4b9e",
+        "testCaseType": "TestCase",
+        "executionTemplateInvokeIsolated": false,
+        "fileName": "Tests\\ApproveLoanAtMaximum100000.xaml"
+      },
+      {
+        "editingStatus": "Publishable",
+        "testCaseId": "6aeb6722-121b-4b20-aa46-d20be18f9621",
+        "testCaseType": "TestCase",
+        "executionTemplateInvokeIsolated": false,
+        "fileName": "Tests\\ApproveSmallLoanOf999Dollars.xaml"
+      },
+      {
+        "editingStatus": "Publishable",
+        "testCaseId": "2a4a7e4d-8581-4bcd-8277-6553197f714e",
+        "testCaseType": "TestCase",
+        "executionTemplateInvokeIsolated": false,
+        "fileName": "Tests\\DeclineApplicantAged17.xaml"
+      },
+      {
+        "editingStatus": "Publishable",
+        "testCaseId": "d63522b6-5818-4c29-9de6-bcd7d0d436cf",
+        "testCaseType": "TestCase",
+        "executionTemplateInvokeIsolated": false,
+        "fileName": "Tests\\DeclineLoanAbove100000.xaml"
+      }
+    ],
+    "saveToCloud": false
+  },
+  "expressionLanguage": "VisualBasic",
+  "isTemplate": false,
+  "templateProjectData": {},
+  "publishData": {},
+  "targetFramework": "Windows"
+}

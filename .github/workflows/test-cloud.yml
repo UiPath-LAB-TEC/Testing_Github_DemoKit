@@ -1,0 +1,165 @@
+# UiPath Test Cloud: test every version of the app from GitHub.
+#
+# Every branch is deployed as its own version of the app on GitHub Pages:
+#   https://<owner>.github.io/<repo>/<branch>/      (release/2.0 -> release-2.0/)
+#   https://<owner>.github.io/<repo>/pr-<number>/   (each pull request)
+#
+# Push to any branch           -> deploy that branch's version.
+# Pull request                 -> deploy the PR's version, run the branch's Test Manager test set
+#                                 against it, post the results on the PR. A failure fails the check
+#                                 (blocks the merge with branch protection) and opens a GitHub issue.
+# Push to main or release/*    -> deploy, then run that branch's test set (the regression for that version).
+# Actions tab > Run workflow   -> the same, on demand, for the branch you pick.
+#
+# Which test set? The first line of .github/testset.txt that does not start with '#' (a test set key such
+# as VERS:12). No key on the line -> the repository variable TM_REGRESSION_TESTSET_KEY. One workflow
+# serves every branch; the branch says which set to run.
+#
+# Setup once per repository (README.md):
+#   Secrets   UIPATH_CLIENT_ID, UIPATH_CLIENT_SECRET (external application, scopes TM.TestExecutions TM.TestSets TM.Projects)
+#   Variables UIPATH_URL (e.g. https://cloud.uipath.com), UIPATH_ORG, UIPATH_TENANT, TM_REGRESSION_TESTSET_KEY
+#   Pages     Settings > Pages > Deploy from a branch > gh-pages / (root)
+name: UiPath Test Cloud
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+    paths-ignore: ['README.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write        # publish the app to the gh-pages branch
+  pull-requests: write   # comment the results on the pull request
+  issues: write          # open an issue when a test fails
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy this version of the app
+    runs-on: ubuntu-latest
+    outputs:
+      app_url: ${{ steps.publish.outputs.app_url }}
+      slug: ${{ steps.publish.outputs.slug }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish webapp/ to its own folder on GitHub Pages
+        id: publish
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if [ -n "$PR_NUMBER" ]; then slug="pr-$PR_NUMBER"; label="PR #$PR_NUMBER ($BRANCH)"; sha="${{ github.event.pull_request.head.sha }}"
+          else slug="${BRANCH//\//-}"; label="$BRANCH"; sha="$GITHUB_SHA"; fi
+          url="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/$slug/"
+          version=$(jq -r .version webapp/version.json)
+          jq --arg b "$label" --arg c "${sha::7}" '. + {branch:$b, commit:$c}' webapp/version.json > v.json && mv v.json webapp/version.json
+
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          remote="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          for attempt in 1 2 3; do
+            rm -rf site
+            git clone --depth 1 --branch gh-pages "$remote" site 2>/dev/null \
+              || { git init -q site && git -C site checkout -q -b gh-pages && git -C site remote add origin "$remote"; }
+            rm -rf "site/$slug" && mkdir -p "site/$slug" && cp -r webapp/. "site/$slug/"
+            touch site/.nojekyll
+            # Landing page: one link per deployed version
+            { echo '<!DOCTYPE html><meta charset="utf-8"><title>UiBank Loans - versions</title>'
+              echo '<body style="font-family:Segoe UI,sans-serif;max-width:640px;margin:40px auto"><h1>UiBank Loans: deployed versions</h1><ul>'
+              for d in $(ls -d site/*/ | xargs -n1 basename | sort); do
+                v=$(jq -r '"v" + .version + " · " + (.branch // "") + " · " + (.commit // "")' "site/$d/version.json" 2>/dev/null || echo "")
+                echo "<li><a href=\"$d/\">$d</a> <code>$v</code></li>"
+              done
+              echo '</ul></body>'; } > site/index.html
+            git -C site add -A
+            git -C site commit -q -m "Deploy $label ($version, ${sha::7})" || true
+            git -C site push -q origin gh-pages && break
+            sleep 5
+          done
+
+          for i in $(seq 1 30); do
+            if curl -sf "${url}version.json?nocache=$RANDOM" | grep -q "${sha::7}"; then
+              echo "app_url=$url" >> "$GITHUB_OUTPUT"; echo "slug=$slug" >> "$GITHUB_OUTPUT"
+              echo "### App v$version deployed: $url" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            echo "Waiting for GitHub Pages ($i/30)"; sleep 10
+          done
+          echo "GitHub Pages did not serve this build at $url"; exit 1
+
+  test:
+    name: Run Test Manager tests
+    needs: deploy
+    # Runs once the repository variables are set (README > Setup), so a fresh copy of the repo deploys without errors.
+    if: vars.UIPATH_URL != '' && (github.event_name != 'push' || github.ref_name == 'main' || startsWith(github.ref_name, 'release/'))
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: ${{ needs.deploy.outputs.app_url }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+      TM_BASE_URL: ${{ vars.UIPATH_URL }}/${{ vars.UIPATH_ORG }}/${{ vars.UIPATH_TENANT }}/testmanager_
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pick the test set for this branch
+        run: |
+          key=$(grep -v '^\s*#' .github/testset.txt 2>/dev/null | grep -m1 -E '\S' | tr -d '[:space:]' || true)
+          [ -z "$key" ] && key="${{ vars.TM_REGRESSION_TESTSET_KEY }}"
+          [ -z "$key" ] && { echo "No test set: add a key to .github/testset.txt or set TM_REGRESSION_TESTSET_KEY"; exit 1; }
+          echo "TESTSET_KEY=$key" >> "$GITHUB_ENV"
+          echo "Branch $BRANCH runs test set $key against $APP_URL"
+      - name: Install the UiPath CLI
+        run: npm install -g @uipath/cli @uipath/test-manager-tool && uip --version
+      - name: Sign in to UiPath Test Cloud
+        env:
+          UIPATH_CLIENT_ID: ${{ secrets.UIPATH_CLIENT_ID }}
+          UIPATH_CLIENT_SECRET: ${{ secrets.UIPATH_CLIENT_SECRET }}
+        run: |
+          uip login --authority "${{ vars.UIPATH_URL }}" --organization "${{ vars.UIPATH_ORG }}" --tenant "${{ vars.UIPATH_TENANT }}" \
+            --client-id env.UIPATH_CLIENT_ID --client-secret env.UIPATH_CLIENT_SECRET --output json > login.json \
+            && jq -r '"Signed in to " + .Data.Organization + "/" + .Data.Tenant' login.json
+      - name: Run the test set against this version and wait
+        run: node .github/uipath/run-testset.mjs "$TESTSET_KEY" tm-results
+      - name: Add the results to the job summary
+        if: always()
+        run: cat tm-results/results.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: Post the results on the pull request
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('tm-results/results.md')) return;
+            const body = fs.readFileSync('tm-results/results.md', 'utf8');
+            const { owner, repo } = context.repo, issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const mine = comments.find(c => c.body.includes('<!-- uipath-test-cloud -->'));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+      - name: Open a GitHub issue for the failure
+        if: failure() && hashFiles('tm-results/results.json') != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const res = JSON.parse(fs.readFileSync('tm-results/results.json', 'utf8'));
+            if (res.ok) return;
+            const branch = process.env.BRANCH;
+            const title = `Test Manager failure on ${branch}`;
+            const { owner, repo } = context.repo;
+            const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open' });
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = `${fs.readFileSync('tm-results/results.md', 'utf8')}\n\nWorkflow run: ${run}` +
+              (context.payload.pull_request ? `\nPull request: #${context.payload.pull_request.number}` : '');
+            const existing = open.find(i => i.title === title && !i.pull_request);
+            if (existing) await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
+            else await github.rest.issues.create({ owner, repo, title, body, labels: ['test-failure'] });
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-cloud-results
+          path: tm-results/

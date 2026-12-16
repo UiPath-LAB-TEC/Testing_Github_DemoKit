@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Password Input",
+  "Description": "Password text box on the Sign in card",
+  "Type": "Element",
+  "TaxonomyType": "Password",
+  "Id": "H6D9UfxNMkyCfVzp9qGRag",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/H6D9UfxNMkyCfVzp9qGRag",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:54:04.5487683Z",
+  "Updated": "2026-12-16T22:54:04.5487683Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

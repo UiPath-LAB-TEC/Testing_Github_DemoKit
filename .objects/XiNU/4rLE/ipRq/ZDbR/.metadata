@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Sign Out Link",
+  "Description": "Sign out link in the top-right of the header",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "ZDbRT68eKkaXPsdMvfE-Ow",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/ZDbRT68eKkaXPsdMvfE-Ow",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:55:10.3022267Z",
+  "Updated": "2026-12-16T22:55:10.3022267Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

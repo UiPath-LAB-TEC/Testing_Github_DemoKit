@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Loan Status Text",
+  "Description": "Approved or Declined status heading under Application result",
+  "Type": "Element",
+  "TaxonomyType": "Label",
+  "Id": "_sDJUu054k6tGgulMvpLdg",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/_sDJUu054k6tGgulMvpLdg",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:57:47.0395748Z",
+  "Updated": "2026-12-16T22:57:47.0395748Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

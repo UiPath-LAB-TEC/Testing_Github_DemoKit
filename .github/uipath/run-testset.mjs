@@ -1,0 +1,87 @@
+// Runs one Test Manager test set with the UiPath CLI against one deployed version of the app,
+// waits for it, and writes the results for the pull request comment, job summary and issue.
+// Usage: node .github/uipath/run-testset.mjs <TEST-SET-KEY> <out-dir>
+// Needs: `uip login` already done.
+// Env:   APP_URL       URL of the deployed version; passed to the test cases as the in_AppUrl parameter
+//        TM_BASE_URL   e.g. https://cloud.uipath.com/<org>/<tenant>/testmanager_   (for links)
+//        MAX_WAIT_MINUTES (default 30)
+import { execFileSync } from 'node:child_process';
+import { writeFileSync, mkdirSync } from 'node:fs';
+
+const [key, outDir = 'tm-results'] = process.argv.slice(2);
+const project = key.split(':')[0];
+const appUrl = process.env.APP_URL || '';
+const tmBase = (process.env.TM_BASE_URL || '').replace(/\/$/, '');
+const maxWait = Number(process.env.MAX_WAIT_MINUTES || 30) * 60_000;
+mkdirSync(outDir, { recursive: true });
+
+// Runs uip and returns the Data of its JSON envelope (the CLI may print other lines around it).
+function uip(args, { allowFail = false } = {}) {
+  let out;
+  try {
+    out = execFileSync(process.platform === 'win32' ? 'uip.cmd' : 'uip', [...args, '--output', 'json'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32' });
+  } catch (e) { out = (e.stdout || '') + ''; }
+  const start = out.indexOf('{'), end = out.lastIndexOf('}');
+  if (start < 0) throw new Error(`uip ${args.join(' ')} returned no JSON:\n${out}`);
+  const env = JSON.parse(out.slice(start, end + 1));
+  if (env.Result !== 'Success' && !allowFail) throw new Error(`uip ${args.slice(0, 3).join(' ')} failed: ${env.Message || JSON.stringify(env)}`);
+  return env.Result === 'Success' ? env.Data : null;
+}
+const pick = (o, ...names) => { for (const n of names) for (const k of Object.keys(o || {})) if (k.toLowerCase() === n.toLowerCase()) return o[k]; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const FINAL = ['finished', 'passed', 'failed', 'cancelled', 'canceled'];
+
+// 1. Start the test set, passing the URL of this version as the in_AppUrl parameter.
+let started = null;
+if (appUrl) {
+  writeFileSync(`${outDir}/input.json`, JSON.stringify([{ name: 'in_AppUrl', type: 'String', value: appUrl }]));
+  started = uip(['tm', 'testsets', 'run', '--test-set-key', key, '--input-path', `${outDir}/input.json`], { allowFail: true });
+  if (!started) console.log('Test set has no in_AppUrl parameter: running it with its default URL.');
+}
+started ??= uip(['tm', 'testsets', 'run', '--test-set-key', key]);
+const executionId = pick(started, 'ExecutionId', 'Id');
+console.log(`▶ ${key} started: execution ${executionId} against ${appUrl || 'the default URL'}`);
+
+// 2. Wait for it to finish.
+const r = { key, executionId, status: 'Pending', passed: 0, failed: 0 };
+const t0 = Date.now();
+for (;;) {
+  const stats = uip(['tm', 'executions', 'get-stats', '--execution-id', executionId, '--project-key', project]);
+  r.status = pick(stats, 'Status') || 'Pending';
+  r.passed = pick(stats, 'Passed') ?? 0; r.failed = pick(stats, 'Failed') ?? 0;
+  if (FINAL.includes(String(r.status).toLowerCase())) { r.done = true; break; }
+  if (Date.now() - t0 > maxWait) { console.log('⏱ Timed out waiting for Test Cloud'); break; }
+  console.log(`⏳ ${key}: ${r.status}`);
+  await sleep(20_000);
+}
+
+// 3. The result of every test case.
+try {
+  const logs = uip(['tm', 'executions', 'testcaselogs', 'list', '--execution-id', executionId, '--project-key', project]);
+  r.cases = (Array.isArray(logs) ? logs : pick(logs, 'Items') || []).map(l => ({
+    key: pick(l, 'TestCaseKey', 'TestCaseObjKey') || '',
+    name: pick(l, 'TestCaseName', 'Name') || '',
+    result: pick(l, 'Result') || 'None',
+    version: pick(l, 'PackageVersion', 'Version') || '',
+  }));
+} catch (e) { r.cases = []; console.log(`Could not read the test case results: ${e.message}`); }
+r.link = tmBase ? `${tmBase}/${project}/testexecutions/${executionId}` : '';
+
+const failed = r.cases.filter(c => c.result === 'Failed');
+const ok = r.done && !failed.length && !['cancelled', 'canceled'].includes(String(r.status).toLowerCase()) && r.passed + r.failed > 0;
+
+// 4. Markdown for the pull request comment, job summary and issue.
+const icon = c => c.result === 'Passed' ? '✅' : c.result === 'Failed' ? '❌' : '⚪';
+let md = `<!-- uipath-test-cloud -->\n### ${ok ? '✅' : '❌'} UiPath Test Cloud: ${r.cases.filter(c => c.result === 'Passed').length} passed, ${failed.length} failed\n\n`;
+md += `Tested **${process.env.BRANCH || ''}** (commit \`${(process.env.GITHUB_SHA || '').slice(0, 7)}\`) at ${appUrl || 'the default URL'}\n\n`;
+md += `**Test set ${key}**: ${r.status}${r.link ? ` · [open the execution in Test Manager](${r.link})` : ''}\n\n`;
+md += `| | Test case | Package version | Result |\n|---|---|---|---|\n`;
+for (const c of r.cases) md += `| ${icon(c)} | ${c.key ? c.key + ' ' : ''}${c.name} | ${c.version} | ${c.result} |\n`;
+if (failed.length) md += `\nOpen the execution in Test Manager for the failed step, the error and the screenshot.\n`;
+if (r.done && r.passed + r.failed === 0) md += `\n⚠️ The test set finished without results. Check the robot and the test set's package.\n`;
+
+writeFileSync(`${outDir}/results.json`, JSON.stringify({ ok, ...r }, null, 2));
+writeFileSync(`${outDir}/results.md`, md);
+console.log(md);
+process.exit(ok ? 0 : 1);

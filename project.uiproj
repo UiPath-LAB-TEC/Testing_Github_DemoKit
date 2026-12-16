@@ -1,0 +1,6 @@
+{
+  "Name": "UiBankLoanTests",
+  "ProjectType": "Tests",
+  "Description": "UiBank Loans: tests for every version of the app (one Git branch per app version)",
+  "MainFile": ""
+}

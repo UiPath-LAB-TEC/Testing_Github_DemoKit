@@ -1,0 +1,177 @@
+<Activity mc:Ignorable="sap2010" x:Class="Workflows_ApplyForLoan" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Drawing;assembly=System.Drawing.Common" xmlns:sd1="clr-namespace:System.Drawing;assembly=System.Drawing.Primitives" xmlns:uix="http://schemas.uipath.com/workflow/activities/uix" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_AppUrl" Type="InArgument(x:String)" />
+    <x:Property Name="in_Username" Type="InArgument(x:String)" />
+    <x:Property Name="in_Password" Type="InArgument(x:String)" />
+    <x:Property Name="in_Amount" Type="InArgument(x:String)" />
+    <x:Property Name="in_Term" Type="InArgument(x:String)" />
+    <x:Property Name="in_Age" Type="InArgument(x:String)" />
+    <x:Property Name="out_Status" Type="OutArgument(x:String)" />
+    <x:Property Name="out_Reason" Type="OutArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>UiPath.UIAutomationNext.Enums</x:String>
+      <x:String>UiPath.UIAutomationNext.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Drawing</AssemblyReference>
+      <AssemblyReference>System.Drawing.Common</AssemblyReference>
+      <AssemblyReference>System.Drawing.Primitives</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UiAutomation.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext</AssemblyReference>
+      <AssemblyReference>UiPath.UIAutomationNext.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Apply for a loan in UiBank Loans" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Default="[in_AppUrl]" Name="AppUrl" />
+    </Sequence.Variables>
+    <uix:NApplicationCard AttachMode="ByInstance" CloseMode="Always" DisplayName="Use Browser: UiBank Loans" HealingAgentBehavior="Job" sap2010:WorkflowViewState.IdRef="NApplicationCard_1" InteractionMode="Simulate" OpenMode="Always" ScopeGuid="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Version="V2">
+      <uix:NApplicationCard.Body>
+        <ActivityAction x:TypeArguments="x:Object">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:Object" Name="WSSessionData" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Do" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type username" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_1" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Text="[in_Username]" Version="V5">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="vK0GTMeos0K8efjOpWhQjg" DesignTimeRectangle="1511, 725, 846, 86" ElementType="InputBox" ElementVisibilityArgument="Interactive" FuzzySelectorArgument="&lt;webctrl id='loginForm' tag='FORM' matching:id='fuzzy' fuzzylevel:id='0.0' /&gt;&lt;webctrl id='username' tag='INPUT' type='' class='' aaname='Username' matching:id='fuzzy' fuzzylevel:id='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' matching:aaname='fuzzy' fuzzylevel:aaname='0.0' /&gt;" Guid="c3602433-23f4-4c92-be82-fcfe2a41cb25" InformativeScreenshot="d435b05350f83f29eb702dee88da8683.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/FVGkd7idk0qjm4jSKCskhA" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="FuzzySelector" Version="V7" WaitForReadyArgument="Interactive">
+                  <uix:TargetAnchorable.Anchors>
+                    <scg:List x:TypeArguments="uix:ITarget" Capacity="1">
+                      <uix:Target DesignTimeRectangle="1511, 677, 846, 39" ElementType="Text" FuzzySelectorArgument="&lt;webctrl tag='LABEL' type='' class='' aaname='Username' matching:class='fuzzy' fuzzylevel:class='0.0' matching:aaname='fuzzy' fuzzylevel:aaname='0.0' check:innerText='Username' /&gt;" Guid="e0147cc9-abcc-452b-9f22-e8a43a2b39c5" SearchSteps="FuzzySelector" />
+                    </scg:List>
+                  </uix:TargetAnchorable.Anchors>
+                </uix:TargetAnchorable>
+              </uix:NTypeInto.Target>
+              <uix:NTypeInto.VerifyOptions>
+                <uix:VerifyExecutionTypeIntoOptions Mode="Appears">
+                  <uix:VerifyExecutionTypeIntoOptions.Retry>
+                    <InArgument x:TypeArguments="x:Boolean" />
+                  </uix:VerifyExecutionTypeIntoOptions.Retry>
+                  <uix:VerifyExecutionTypeIntoOptions.Timeout>
+                    <InArgument x:TypeArguments="x:Double" />
+                  </uix:VerifyExecutionTypeIntoOptions.Timeout>
+                </uix:VerifyExecutionTypeIntoOptions>
+              </uix:NTypeInto.VerifyOptions>
+            </uix:NTypeInto>
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type password" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_2" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Text="[in_Password]" Version="V5">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="ojgKWMn4RUOUpSKfQuh6vg" DesignTimeRectangle="1511, 891, 846, 87" ElementType="InputBoxPassword" ElementVisibilityArgument="Interactive" FuzzySelectorArgument="&lt;webctrl id='loginForm' tag='FORM' matching:id='fuzzy' fuzzylevel:id='0.0' /&gt;&lt;webctrl id='password' tag='INPUT' type='password' class='' aaname='Password' matching:id='fuzzy' fuzzylevel:id='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' matching:aaname='fuzzy' fuzzylevel:aaname='0.0' /&gt;" Guid="73699611-d470-4d63-8986-254a2c64d5f5" InformativeScreenshot="f9cd2d2e84092630903290c13be73a2a.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/H6D9UfxNMkyCfVzp9qGRag" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="FuzzySelector" Version="V7" WaitForReadyArgument="Interactive">
+                  <uix:TargetAnchorable.Anchors>
+                    <scg:List x:TypeArguments="uix:ITarget" Capacity="1">
+                      <uix:Target DesignTimeRectangle="1511, 843, 846, 39" ElementType="Text" FuzzySelectorArgument="&lt;webctrl aaname='Password' tag='LABEL' type='' class='' matching:aaname='fuzzy' fuzzylevel:aaname='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' check:innerText='Password' /&gt;" Guid="c3054d20-056a-4ad8-a282-ded79fab99bb" SearchSteps="FuzzySelector" />
+                    </scg:List>
+                  </uix:TargetAnchorable.Anchors>
+                </uix:TargetAnchorable>
+              </uix:NTypeInto.Target>
+              <uix:NTypeInto.VerifyOptions>
+                <uix:VerifyExecutionTypeIntoOptions Mode="Appears">
+                  <uix:VerifyExecutionTypeIntoOptions.Retry>
+                    <InArgument x:TypeArguments="x:Boolean" />
+                  </uix:VerifyExecutionTypeIntoOptions.Retry>
+                  <uix:VerifyExecutionTypeIntoOptions.Timeout>
+                    <InArgument x:TypeArguments="x:Double" />
+                  </uix:VerifyExecutionTypeIntoOptions.Timeout>
+                </uix:VerifyExecutionTypeIntoOptions>
+              </uix:NTypeInto.VerifyOptions>
+            </uix:NTypeInto>
+            <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Click Sign in" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NClick_1" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Version="V5">
+              <uix:NClick.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="KxBTFPiaWESxw8ok3CB_6A" DesignTimeRectangle="1511, 1027, 846, 94" ElementType="Button" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='loginForm' tag='FORM' /&gt;&lt;webctrl id='loginButton' tag='BUTTON' /&gt;" Guid="e5cefe7e-ad11-4148-9bcb-6bd67765f937" InformativeScreenshot="043850942b249683e36d6a97818c0764.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/2XqvTpqB00mwJRU4nh26hQ" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+              </uix:NClick.Target>
+            </uix:NClick>
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type loan amount" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_3" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Text="[in_Amount]" Version="V5">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="U57WzBK2gE-QRgJVe-yOIQ" DesignTimeRectangle="1511, 725, 846, 86" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='loanForm' tag='FORM' /&gt;&lt;webctrl id='amount' tag='INPUT' /&gt;" Guid="8d0b2f38-16a4-46b5-93c8-3ecc3f116f19" InformativeScreenshot="b4f0e5d4f0c44ef05f5600bc5f56063e.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/LiSguA3DFECN4tHd4NJ2Cw" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+              </uix:NTypeInto.Target>
+            </uix:NTypeInto>
+            <uix:NSelectItem DisplayName="Select loan term" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NSelectItem_1" Item="[in_Term]" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Version="V5">
+              <uix:NSelectItem.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="cxBFyahR-ESnYtFQr87auA" DesignTimeRectangle="1511, 891, 846, 91" ElementType="DropDown" ElementVisibilityArgument="Interactive" FuzzySelectorArgument="&lt;webctrl id='loanForm' tag='FORM' matching:id='fuzzy' fuzzylevel:id='0.0' /&gt;&lt;webctrl id='term' tag='SELECT' type='' class='' aaname='Loan term (years)' matching:id='fuzzy' fuzzylevel:id='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' matching:aaname='fuzzy' fuzzylevel:aaname='0.0' /&gt;" Guid="488fe132-3e2c-41fa-a4f7-a965878738ed" InformativeScreenshot="9b4f10dc2129d96209b6de34577bb718.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/im82v6VMUkqtN3jhXrPyTQ" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="FuzzySelector" Version="V7" WaitForReadyArgument="Interactive">
+                  <uix:TargetAnchorable.Anchors>
+                    <scg:List x:TypeArguments="uix:ITarget" Capacity="1">
+                      <uix:Target DesignTimeRectangle="1511, 843, 846, 39" ElementType="Text" FuzzySelectorArgument="&lt;webctrl aaname='Loan term (years)' parentid='loanForm' tag='LABEL' type='' class='' matching:aaname='fuzzy' fuzzylevel:aaname='0.0' matching:parentid='fuzzy' fuzzylevel:parentid='0.0' matching:class='fuzzy' fuzzylevel:class='0.0' check:innerText='Loan term (years)' /&gt;" Guid="ebb6f856-8396-4a0d-891c-d53225bee638" SearchSteps="FuzzySelector" />
+                    </scg:List>
+                  </uix:TargetAnchorable.Anchors>
+                </uix:TargetAnchorable>
+              </uix:NSelectItem.Target>
+            </uix:NSelectItem>
+            <uix:NTypeInto ActivateBefore="True" ClickBeforeMode="Single" DisplayName="Type age" EmptyFieldMode="SingleLine" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NTypeInto_5" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Text="[in_Age]" Version="V5">
+              <uix:NTypeInto.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="HqGeVhOA-0G5CxhknHq75g" DesignTimeRectangle="1511, 1231, 846, 87" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='loanForm' tag='FORM' /&gt;&lt;webctrl id='age' tag='INPUT' /&gt;" Guid="8596a126-3c19-47dd-bd5e-783dddbe0ef0" InformativeScreenshot="c495494c099a00e832eaaaef6a05818d.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/VRrVC9tDYUiTzJhoJb7-9g" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+              </uix:NTypeInto.Target>
+              <uix:NTypeInto.VerifyOptions>
+                <uix:VerifyExecutionTypeIntoOptions Mode="Appears">
+                  <uix:VerifyExecutionTypeIntoOptions.Retry>
+                    <InArgument x:TypeArguments="x:Boolean" />
+                  </uix:VerifyExecutionTypeIntoOptions.Retry>
+                  <uix:VerifyExecutionTypeIntoOptions.Timeout>
+                    <InArgument x:TypeArguments="x:Double" />
+                  </uix:VerifyExecutionTypeIntoOptions.Timeout>
+                </uix:VerifyExecutionTypeIntoOptions>
+              </uix:NTypeInto.VerifyOptions>
+            </uix:NTypeInto>
+            <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Click Submit application" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NClick_2" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Version="V5">
+              <uix:NClick.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="UqCuDHtKSEmpDGZfAXCKIg" DesignTimeRectangle="1511, 1533, 846, 94" ElementType="Button" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='loanForm' tag='FORM' /&gt;&lt;webctrl id='submitButton' tag='BUTTON' /&gt;" Guid="bf90fc08-e5fb-41ca-8759-45f572cbb934" InformativeScreenshot="0b3eb4c42c2f168d406980c5514a0273.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/RsVihLbRWkKLZkCO78kyjg" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+              </uix:NClick.Target>
+            </uix:NClick>
+            <uix:NGetText DisplayName="Get loan status" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NGetText_1" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" TextString="[out_Status]" Version="V5">
+              <uix:NGetText.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="K7rI__8wc0yaZ1JEESC6LQ" DesignTimeRectangle="1511, 608, 846, 65" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='loanStatus' tag='DIV' /&gt;" Guid="6cd94f35-55ed-4da9-adea-a757f3c4c626" InformativeScreenshot="1d6992c01681fac49f6fadd5ac65120f.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/_sDJUu054k6tGgulMvpLdg" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+              </uix:NGetText.Target>
+            </uix:NGetText>
+            <uix:NGetText DisplayName="Get decision reason" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NGetText_2" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" TextString="[out_Reason]" Version="V5">
+              <uix:NGetText.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="Bs9BsZzQ-02ghQG5VFcA_w" DesignTimeRectangle="1892, 1348, 466, 80" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='resultTable' tag='TABLE' /&gt;&lt;webctrl id='result-reason' tag='TD' /&gt;" Guid="c841d160-3dec-4691-b826-1db408b47c4f" InformativeScreenshot="29fc4ad9f36cd9332c3ef957916e7017.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/Dfk66euuMESLajX7t7KnjQ" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+              </uix:NGetText.Target>
+            </uix:NGetText>
+            <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Click Sign out" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NClick_3" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Version="V5">
+              <uix:NClick.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="2-t2PDQANUOHMhvBdix4fQ" DesignTimeRectangle="2795, 259, 116, 41" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='logoutButton' tag='A' /&gt;" Guid="e7dd805f-0326-4dbc-9667-b0459d850b8a" InformativeScreenshot="a10d9182c6819c0dc436d1911e7a88ab.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/ZDbRT68eKkaXPsdMvfE-Ow" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+              </uix:NClick.Target>
+            </uix:NClick>
+          </Sequence>
+        </ActivityAction>
+      </uix:NApplicationCard.Body>
+      <uix:NApplicationCard.OCREngine>
+        <ActivityFunc x:TypeArguments="sd:Image, scg:IEnumerable(scg:KeyValuePair(sd1:Rectangle, x:String))">
+          <ActivityFunc.Argument>
+            <DelegateInArgument x:TypeArguments="sd:Image" Name="Image" />
+          </ActivityFunc.Argument>
+        </ActivityFunc>
+      </uix:NApplicationCard.OCREngine>
+      <uix:NApplicationCard.TargetApp>
+        <uix:TargetApp Area="-14, -14, 3868, 2320" BrowserType="Chrome" ContentHash="vhKMxy8c5kivU-G2TUKD-A" InformativeScreenshot="e659f7558d9e8f16e9b6f094971aaa90.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ" Selector="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" Url="[AppUrl]" Version="V3">
+          <uix:TargetApp.SapInfo>
+            <uix:SAPElementInfo IsSapSubsystem="False" WebAutomationFramework="Default" />
+          </uix:TargetApp.SapInfo>
+        </uix:TargetApp>
+      </uix:NApplicationCard.TargetApp>
+    </uix:NApplicationCard>
+  </Sequence>
+</Activity>

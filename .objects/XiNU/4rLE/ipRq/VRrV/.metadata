@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Age Input",
+  "Description": "Applicant age number box on the Apply for a loan card",
+  "Type": "Element",
+  "TaxonomyType": "None",
+  "Id": "VRrVC9tDYUiTzJhoJb7-9g",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/VRrVC9tDYUiTzJhoJb7-9g",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:55:10.1662173Z",
+  "Updated": "2026-12-16T22:55:10.1662173Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

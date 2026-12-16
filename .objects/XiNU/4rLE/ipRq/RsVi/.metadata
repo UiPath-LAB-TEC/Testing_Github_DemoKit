@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Submit Application Button",
+  "Description": "Submit application button at the bottom of the Apply for a loan card",
+  "Type": "Element",
+  "TaxonomyType": "Button",
+  "Id": "RsVihLbRWkKLZkCO78kyjg",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/RsVihLbRWkKLZkCO78kyjg",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:55:10.2411687Z",
+  "Updated": "2026-12-16T22:55:10.2411687Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

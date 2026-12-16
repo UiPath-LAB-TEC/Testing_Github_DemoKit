@@ -1,0 +1,14 @@
+﻿{
+  "Name": "UiBank Loans",
+  "Description": "UiBank Loans demo web app in Chrome; every app version (Git branch) uses the same pages",
+  "Type": "Screen",
+  "Id": "ipRql66W9k2Vw4UllfluYQ",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/4rLEDAvL9Eq6BaPUsMHXNw",
+  "Created": "2026-12-16T22:53:44.6364844Z",
+  "Updated": "2026-12-16T22:53:44.6364844Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

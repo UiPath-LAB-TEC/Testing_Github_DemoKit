@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Loan Amount Input",
+  "Description": "Loan amount number box on the Apply for a loan card",
+  "Type": "Element",
+  "TaxonomyType": "None",
+  "Id": "LiSguA3DFECN4tHd4NJ2Cw",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/LiSguA3DFECN4tHd4NJ2Cw",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:55:09.8716765Z",
+  "Updated": "2026-12-16T22:55:09.8716765Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

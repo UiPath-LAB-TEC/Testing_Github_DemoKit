@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Loan Term Dropdown",
+  "Description": "Loan term in years dropdown on the Apply for a loan card",
+  "Type": "Element",
+  "TaxonomyType": "Dropdown",
+  "Id": "im82v6VMUkqtN3jhXrPyTQ",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/im82v6VMUkqtN3jhXrPyTQ",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:55:09.9818176Z",
+  "Updated": "2026-12-16T22:55:09.9818176Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}

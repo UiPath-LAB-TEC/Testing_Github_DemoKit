@@ -1,0 +1,15 @@
+﻿{
+  "Name": "Yearly Income Input",
+  "Description": "Yearly income before tax number box on the Apply for a loan card (app version 2.0 and later)",
+  "Type": "Element",
+  "TaxonomyType": "None",
+  "Id": "yNLcsUIV-EagjuCA6o8rKw",
+  "Reference": "MXFwKP-JcUG1AcFsdB6tBw/yNLcsUIV-EagjuCA6o8rKw",
+  "ParentRef": "MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ",
+  "Created": "2026-12-16T22:55:10.0904435Z",
+  "Updated": "2026-12-16T22:55:10.0904435Z",
+  "CreatedBy": [
+    "UiPath.UIAutomationCore, Version=26.10.11.0, Culture=neutral, PublicKeyToken=null",
+    "UiPath.Platform, Version=26.10.0.0, Culture=neutral, PublicKeyToken=null"
+  ]
+}
