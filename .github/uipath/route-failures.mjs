@@ -60,7 +60,7 @@ for (const c of (res.cases || []).filter(x => x.result === 'Failed')) {
   } else if (/test manager connect/i.test(route)) {
     if (c.defectId && !/^0{8}-/.test(c.defectId)) { lines.push(`| ${label} | Test Manager Connect | defect already raised |`); continue; }
     if (dry) { lines.push(`| ${label} | Test Manager Connect | (dry run) would raise a Test Manager defect |`); continue; }
-    const d = uip(['tm', 'defects', 'create', '--project-key', project, '--execution-id', res.executionId, '--test-case-id', c.testCaseId]);
+    const d = uip(['tm', 'defects', 'create', '--project-key', project, '--execution-id', res.executionId, '--test-case-id', c.testCaseId, ...(res.link ? ['--detail-link', res.link] : [])]);
     lines.push(`| ${label} | Test Manager Connect | ${d.ok ? 'Test Manager defect raised: Test Manager Connect opens the GitHub issue' : 'defect not raised: ' + d.message} |`);
   } else if (/maestro/i.test(route)) {
     const key = process.env.MAESTRO_PROCESS_KEY, folder = process.env.MAESTRO_FOLDER_KEY;
