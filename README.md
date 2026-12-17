@@ -52,11 +52,29 @@ is the branch's own site, and the pipeline passes the address of the version it 
 Which test set runs is set by the branch: the first line of `.github/testset.txt` that does not start
 with `#`. With no key there, the repository variable `TM_REGRESSION_TESTSET_KEY` is used.
 
+## Failures become GitHub issues: two routes
+
+Each test case in Test Manager has a custom field **Issue route**. When a test case fails, the pipeline
+(`.github/uipath/route-failures.mjs`) reads it:
+
+| Issue route | What happens |
+|---|---|
+| Test Manager Connect | A Test Manager defect is raised on the failed result. Test Manager Connect syncs the defect to GitHub Issues, and the issue's status back to the defect |
+| Maestro | The Maestro flow *CreateTestFailureIssue* starts and opens the GitHub issue through the Integration Service GitHub connector, with the branch, app version, package version and Test Manager link |
+| empty | No issue |
+
+Change the field on a test case in Test Manager to move it to the other route; nothing in the repository changes.
+
 ## Setup (once)
 
 1. **UiPath**: an external application (confidential) with the Test Manager scopes `TM.Projects`,
-   `TM.TestSets`, `TM.TestExecutions`, and a Test Manager project linked to an Orchestrator folder
-   with a robot that can run Chrome.
+   `TM.TestSets`, `TM.TestExecutions` and the scopes to read custom fields and raise defects, plus the
+   Orchestrator scopes to start a job (for the Maestro flow); and a Test Manager project linked to an
+   Orchestrator folder with a robot that can run Chrome.
+   - **Maestro route**: an Integration Service GitHub connection, and the Maestro solution
+     *UiBank Test Failure Issues* (flow CreateTestFailureIssue, kept in the demo kit) deployed.
+   - **Test Manager Connect route**: an integration in Test Manager Connect between the Test Manager
+     project's defects and this repository's GitHub Issues.
 2. **Test Manager**: publish the tests of each release branch from Studio (Publish > Orchestrator
    tenant feed: 1.0.x from `release/1.0`, 2.0.x from `release/2.0`, 3.0.x from `main`), then create one
    test set per version that uses that package version, and a regression set for `main`.
@@ -64,7 +82,8 @@ with `#`. With no key there, the repository variable `TM_REGRESSION_TESTSET_KEY`
 3. **GitHub repository settings**:
    - Secrets and variables > Actions > **Secrets**: `UIPATH_CLIENT_ID`, `UIPATH_CLIENT_SECRET`
    - **Variables**: `UIPATH_URL` (for example `https://cloud.uipath.com`), `UIPATH_ORG`, `UIPATH_TENANT`,
-     `TM_REGRESSION_TESTSET_KEY`
+     `TM_REGRESSION_TESTSET_KEY`, and for the Maestro route `MAESTRO_PROCESS_KEY` and `MAESTRO_FOLDER_KEY`
+     (from `uip maestro flow process list`)
    - Actions > General > Workflow permissions: Read and write
    - Pages: Deploy from a branch > `gh-pages` / (root), after the first pipeline run creates it
    - Branches: protect `main` and require the **UiPath Test Cloud / test** check to pass
