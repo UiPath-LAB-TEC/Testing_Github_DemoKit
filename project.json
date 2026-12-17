@@ -1,5 +1,5 @@
 {
-  "name": "UiBankLoanTests",
+  "name": "Testing_Github_DemoKit",
   "projectId": "bee1a2f2-d655-4be6-b62d-fc1a135e90a9",
   "description": "UiBank Loans: tests for every version of the app (one Git branch per app version)",
   "main": "",
@@ -12,7 +12,7 @@
   "entitiesStores": [],
   "schemaVersion": "4.1",
   "studioVersion": "27.0.208.0",
-  "projectVersion": "2.0.1",
+  "projectVersion": "2.0.2",
   "runtimeOptions": {
     "autoDispose": false,
     "netFrameworkLazyLoading": false,
