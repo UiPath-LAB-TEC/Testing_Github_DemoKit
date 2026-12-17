@@ -52,18 +52,19 @@ is the branch's own site, and the pipeline passes the address of the version it 
 Which test set runs is set by the branch: the first line of `.github/testset.txt` that does not start
 with `#`. With no key there, the repository variable `TM_REGRESSION_TESTSET_KEY` is used.
 
-## Failures become GitHub issues: two routes
+## Failures become GitHub issues: three routes
 
 Each test case in Test Manager has a custom field **Issue route**. When a test case fails, the pipeline
 (`.github/uipath/route-failures.mjs`) reads it:
 
 | Issue route | What happens |
 |---|---|
-| Test Manager Connect | A Test Manager defect is raised on the failed result. Test Manager Connect syncs the defect to GitHub Issues, and the issue's status back to the defect |
+| Test Manager Connect | The pipeline raises a Test Manager defect on the failed result. Test Manager Connect syncs the defect to GitHub Issues, and the issue's status back to the defect |
+| Manual | Nothing automatic. The job summary links the Test Manager execution; the tester raises the defect on the failed result, and Test Manager Connect syncs it to GitHub Issues |
 | Maestro | The Maestro flow *CreateTestFailureIssue* starts and opens the GitHub issue through the Integration Service GitHub connector, with the branch, app version, package version and Test Manager link |
 | empty | No issue |
 
-Change the field on a test case in Test Manager to move it to the other route; nothing in the repository changes.
+Change the field on a test case in Test Manager to move it to another route; nothing in the repository changes.
 
 ## Setup (once)
 
@@ -73,7 +74,7 @@ Change the field on a test case in Test Manager to move it to the other route; n
    Orchestrator folder with serverless robots (the test project is cross-platform).
    - **Maestro route**: an Integration Service GitHub connection, and the Maestro solution
      *UiBank Test Failure Issues* (flow CreateTestFailureIssue, kept in the demo kit) deployed.
-   - **Test Manager Connect route**: an integration in Test Manager Connect between the Test Manager
+   - **Test Manager Connect and Manual routes**: an integration in Test Manager Connect between the Test Manager
      project's defects and this repository's GitHub Issues.
 2. **Test Manager**: publish the tests of each release branch from Studio (Publish > Orchestrator
    tenant feed: 1.0.x from `release/1.0`, 2.0.x from `release/2.0`, 3.0.x from `main`), then create one
