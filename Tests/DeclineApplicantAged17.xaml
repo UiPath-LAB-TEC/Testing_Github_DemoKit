@@ -33,6 +33,7 @@
     <Sequence.Variables>
       <Variable x:TypeArguments="x:String" Name="loanStatus" />
       <Variable x:TypeArguments="x:String" Name="decisionReason" />
+      <Variable x:TypeArguments="x:String" Name="screenshotPath" />
     </Sequence.Variables>
     <Sequence DisplayName="... Given" sap2010:WorkflowViewState.IdRef="Sequence_2">
       <ui:LogMessage DisplayName="Log test data" Level="Info" Message="[&quot;Applicant: 5000 over 1 years, age 17, at &quot; &amp; in_AppUrl]" sap2010:WorkflowViewState.IdRef="LogMessage_1" />
@@ -48,11 +49,13 @@
           <InArgument x:TypeArguments="x:String" x:Key="in_Age">17</InArgument>
           <OutArgument x:TypeArguments="x:String" x:Key="out_Status">[loanStatus]</OutArgument>
           <OutArgument x:TypeArguments="x:String" x:Key="out_Reason">[decisionReason]</OutArgument>
+          <OutArgument x:TypeArguments="x:String" x:Key="out_ScreenshotPath">[screenshotPath]</OutArgument>
         </ui:InvokeWorkflowFile.Arguments>
       </ui:InvokeWorkflowFile>
+      <uta:AttachDocument ContinueOnError="True" DisplayName="Attach the screenshot of the result" FilePath="[screenshotPath]" Tags="{x:Null}" sap2010:WorkflowViewState.IdRef="AttachDocument_1" />
     </Sequence>
     <Sequence DisplayName="... Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
-      <uta:VerifyExpressionWithOperator AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="True" DisplayName="Verify the loan is declined" Operator="Equality" TakeScreenshotInCaseOfFailingAssertion="True" TakeScreenshotInCaseOfSucceedingAssertion="False" sap2010:WorkflowViewState.IdRef="VerifyExpressionWithOperator_1">
+      <uta:VerifyExpressionWithOperator AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="True" DisplayName="Verify the loan is declined" Operator="Equality" TakeScreenshotInCaseOfFailingAssertion="True" TakeScreenshotInCaseOfSucceedingAssertion="True" sap2010:WorkflowViewState.IdRef="VerifyExpressionWithOperator_1">
         <uta:VerifyExpressionWithOperator.FirstExpression>
           <InArgument x:TypeArguments="x:String">[loanStatus]</InArgument>
         </uta:VerifyExpressionWithOperator.FirstExpression>
@@ -60,7 +63,7 @@
           <InArgument x:TypeArguments="x:String">Declined</InArgument>
         </uta:VerifyExpressionWithOperator.SecondExpression>
       </uta:VerifyExpressionWithOperator>
-      <uta:VerifyExpressionWithOperator AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="True" DisplayName="Verify the decline reason" Operator="Contains" TakeScreenshotInCaseOfFailingAssertion="True" TakeScreenshotInCaseOfSucceedingAssertion="False" sap2010:WorkflowViewState.IdRef="VerifyExpressionWithOperator_2">
+      <uta:VerifyExpressionWithOperator AlternativeVerificationTitle="{x:Null}" KeepScreenshots="{x:Null}" OutputMessageFormat="{x:Null}" Result="{x:Null}" ScreenshotsPath="{x:Null}" ContinueOnFailure="True" DisplayName="Verify the decline reason" Operator="Contains" TakeScreenshotInCaseOfFailingAssertion="True" TakeScreenshotInCaseOfSucceedingAssertion="True" sap2010:WorkflowViewState.IdRef="VerifyExpressionWithOperator_2">
         <uta:VerifyExpressionWithOperator.FirstExpression>
           <InArgument x:TypeArguments="x:String">[decisionReason]</InArgument>
         </uta:VerifyExpressionWithOperator.FirstExpression>

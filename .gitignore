@@ -6,3 +6,4 @@
 *.nupkg
 # Pipeline output
 tm-results/
+LoanResult*.png
