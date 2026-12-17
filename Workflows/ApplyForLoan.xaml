@@ -9,6 +9,7 @@
     <x:Property Name="in_Age" Type="InArgument(x:String)" />
     <x:Property Name="out_Status" Type="OutArgument(x:String)" />
     <x:Property Name="out_Reason" Type="OutArgument(x:String)" />
+    <x:Property Name="out_ScreenshotPath" Type="OutArgument(x:String)" />
   </x:Members>
   <VisualBasic.Settings>
     <x:Null />
@@ -166,6 +167,14 @@
                 <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="Bs9BsZzQ-02ghQG5VFcA_w" DesignTimeRectangle="1892, 1348, 466, 80" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='resultTable' tag='TABLE' /&gt;&lt;webctrl id='result-reason' tag='TD' /&gt;" Guid="c841d160-3dec-4691-b826-1db408b47c4f" InformativeScreenshot="29fc4ad9f36cd9332c3ef957916e7017.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/Dfk66euuMESLajX7t7KnjQ" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
               </uix:NGetText.Target>
             </uix:NGetText>
+            <uix:NTakeScreenshot DisplayName="Take a screenshot of the result" FileName="LoanResult.png" FileNameMode="None" HealingAgentBehavior="SameAsCard" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" sap2010:WorkflowViewState.IdRef="NTakeScreenshot_1" Version="V5">
+              <uix:NTakeScreenshot.Target>
+                <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="K7rI__8wc0yaZ1JEESC6LQ" DesignTimeRectangle="1511, 608, 846, 65" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='loanStatus' tag='DIV' /&gt;" Guid="6cd94f35-55ed-4da9-adea-a757f3c4c626" InformativeScreenshot="1d6992c01681fac49f6fadd5ac65120f.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/_sDJUu054k6tGgulMvpLdg" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
+              </uix:NTakeScreenshot.Target>
+              <uix:NTakeScreenshot.SavedTo>
+                <OutArgument x:TypeArguments="x:String">[out_ScreenshotPath]</OutArgument>
+              </uix:NTakeScreenshot.SavedTo>
+            </uix:NTakeScreenshot>
             <uix:NClick ActivateBefore="True" ClickType="Single" DisplayName="Click Sign out" HealingAgentBehavior="SameAsCard" sap2010:WorkflowViewState.IdRef="NClick_3" KeyModifiers="None" MouseButton="Left" ScopeIdentifier="5baf915f-fc5b-44f3-bf3b-7e8af649483c" Version="V5">
               <uix:NClick.Target>
                 <uix:TargetAnchorable BrowserURL="127.0.0.1/v3" ContentHash="2-t2PDQANUOHMhvBdix4fQ" DesignTimeRectangle="2795, 259, 116, 41" ElementType="Text" ElementVisibilityArgument="Interactive" FullSelectorArgument="&lt;webctrl id='logoutButton' tag='A' /&gt;" Guid="e7dd805f-0326-4dbc-9667-b0459d850b8a" InformativeScreenshot="a10d9182c6819c0dc436d1911e7a88ab.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/ZDbRT68eKkaXPsdMvfE-Ow" ScopeSelectorArgument="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" SearchSteps="Selector" Version="V7" WaitForReadyArgument="Interactive" />
