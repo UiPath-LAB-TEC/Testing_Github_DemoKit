@@ -25,9 +25,14 @@ function uip(args, { allowFail = false } = {}) {
   const start = out.indexOf('{'), end = out.lastIndexOf('}');
   if (start < 0) throw new Error(`uip ${args.join(' ')} returned no JSON:\n${out}`);
   const env = JSON.parse(out.slice(start, end + 1));
-  if (env.Result !== 'Success' && !allowFail) throw new Error(`uip ${args.slice(0, 3).join(' ')} failed: ${env.Message || JSON.stringify(env)}`);
-  return env.Result === 'Success' ? env.Data : null;
+  if (env.Result !== 'Success') {
+    lastError = `uip ${args.slice(0, 3).join(' ')} failed: ${env.Message || JSON.stringify(env)}`;
+    if (!allowFail) throw new Error(lastError);
+    return null;
+  }
+  return env.Data;
 }
+let lastError = '';
 const pick = (o, ...names) => { for (const n of names) for (const k of Object.keys(o || {})) if (k.toLowerCase() === n.toLowerCase()) return o[k]; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FINAL = ['finished', 'passed', 'failed', 'cancelled', 'canceled'];
@@ -37,7 +42,12 @@ let started = null;
 if (appUrl) {
   writeFileSync(`${outDir}/input.json`, JSON.stringify([{ name: 'in_AppUrl', type: 'String', value: appUrl }]));
   started = uip(['tm', 'testsets', 'run', '--test-set-key', key, '--input-path', `${outDir}/input.json`], { allowFail: true });
-  if (!started) console.log('Test set has no in_AppUrl parameter: running it with its default URL.');
+  if (!started) {
+    // Fall back to the default URL only when the test set does not take in_AppUrl; any other error
+    // (403 because the external app has no role in the project, a wrong key, ...) stops the run here.
+    if (!/in_AppUrl|parameter|argument|input/i.test(lastError)) throw new Error(lastError);
+    console.log(`Test set has no in_AppUrl parameter (${lastError}): running it with its default URL.`);
+  }
 }
 started ??= uip(['tm', 'testsets', 'run', '--test-set-key', key]);
 const executionId = pick(started, 'ExecutionId', 'Id');
