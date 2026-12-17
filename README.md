@@ -9,7 +9,7 @@ deploys the branch's version and runs its Test Manager test set.
 |---|---|---|---|
 | `release/1.0` | 1.0 | Sign in, apply, approve or decline on age (18+) and amount (up to $100,000) | 1.0.x |
 | `release/2.0` | 2.0 | Yearly income; declined when repayments are more than 40% of income | 2.0.x |
-| `main` | 3.0 | 10-year term, loan purpose, interest rate and monthly payment | 3.0.x |
+| `main` | 3.0 (latest) | 10-year term, loan purpose, interest rate and monthly payment | 3.0.x |
 
 Feature branches (`feature-*`) are cut from `main` and come back through pull requests.
 
