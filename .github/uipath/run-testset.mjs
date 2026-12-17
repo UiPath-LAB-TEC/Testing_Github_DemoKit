@@ -59,12 +59,18 @@ for (;;) {
 // 3. The result of every test case.
 try {
   const logs = uip(['tm', 'executions', 'testcaselogs', 'list', '--execution-id', executionId, '--project-key', project]);
-  r.cases = (Array.isArray(logs) ? logs : pick(logs, 'Items') || []).map(l => ({
-    key: pick(l, 'TestCaseKey', 'TestCaseObjKey') || '',
-    name: pick(l, 'TestCaseName', 'Name') || '',
-    result: pick(l, 'Result') || 'None',
-    version: pick(l, 'PackageVersion', 'Version') || '',
-  }));
+  r.cases = (Array.isArray(logs) ? logs : pick(logs, 'Items') || []).map(l => {
+    const tc = pick(l, 'TestCase') || {};
+    return {
+      key: pick(l, 'TestCaseKey', 'TestCaseObjKey') || pick(tc, 'ObjKey', 'Key') || '',
+      name: pick(l, 'TestCaseName') || pick(tc, 'Name') || pick(l, 'Name') || '',
+      testCaseId: pick(l, 'TestCaseId') || pick(tc, 'Id') || '',
+      logId: pick(l, 'Id') || '',
+      defectId: pick(l, 'DefectId') || '',
+      result: pick(l, 'Result') || 'None',
+      version: pick(l, 'PackageVersion', 'Version') || '',
+    };
+  });
 } catch (e) { r.cases = []; console.log(`Could not read the test case results: ${e.message}`); }
 r.link = tmBase ? `${tmBase}/${project}/testexecutions/${executionId}` : '';
 
