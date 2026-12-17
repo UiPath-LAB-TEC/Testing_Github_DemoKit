@@ -1,0 +1,27 @@
+/* UiBank Loans demo app */
+:root { --brand:#fa4616; --bg:#f4f5f9; --text:#1a1a1a; --muted:#5f6673; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+header { background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.06); }
+.bar { max-width:900px; margin:0 auto; padding:14px 16px; display:flex; align-items:center; gap:16px; }
+.logo { font-size:26px; font-weight:700; text-decoration:none; color:inherit; letter-spacing:-.5px; }
+.logo span { color:var(--brand); }
+.logo small { font-size:15px; font-weight:500; color:var(--muted); }
+.version { margin-left:auto; font:600 13px/1 Consolas, monospace; background:var(--brand); color:#fff; padding:7px 10px; border-radius:4px; }
+.signout { font-size:14px; color:var(--muted); }
+body.signed-out .signout { visibility:hidden; }
+main { flex:1; padding:40px 16px; }
+.card { max-width:440px; margin:0 auto; background:#fff; border-radius:8px; padding:28px 32px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+h1 { font-size:26px; margin:0 0 4px; }
+p.sub { margin:0 0 20px; color:var(--muted); font-size:14px; }
+label { display:block; font-size:13px; font-weight:600; margin:14px 0 4px; }
+input, select { width:100%; font:inherit; font-size:14px; padding:9px 10px; border:1px solid #c4c8d0; border-radius:4px; }
+.btn { margin-top:22px; width:100%; font:inherit; font-weight:600; font-size:15px; padding:11px; border:0; border-radius:4px; background:var(--brand); color:#fff; cursor:pointer; }
+.err { font-size:12px; color:#b3261e; margin-top:4px; display:none; }
+.err.show { display:block; }
+.status { font-size:22px; font-weight:700; margin:12px 0 16px; }
+.status.approved { color:#1b7f3b; } .status.declined { color:#b3261e; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+td { padding:8px 4px; border-bottom:1px solid #eee; } td:first-child { color:var(--muted); width:45%; }
+.view { display:none; } .view.active { display:block; }
+footer { text-align:center; font-size:12px; color:var(--muted); padding:16px; }
