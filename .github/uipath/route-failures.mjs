@@ -4,6 +4,8 @@
 //                             GitHub Issues (and the issue's status back to the defect).
 //   "Maestro"              -> starts the Maestro flow CreateTestFailureIssue, which opens the GitHub issue
 //                             through the Integration Service GitHub connector.
+//   "Manual"               -> nothing automatic: the summary asks the tester to raise the defect in Test Manager
+//                             (Test Manager Connect then opens the GitHub issue).
 //   empty / other          -> no issue.
 // Usage: node .github/uipath/route-failures.mjs <out-dir>   (reads <out-dir>/results.json from run-testset.mjs)
 // Needs: `uip login` already done.
@@ -50,7 +52,10 @@ const lines = [];
 for (const c of (res.cases || []).filter(x => x.result === 'Failed')) {
   const route = c.testCaseId ? routeOf(c.testCaseId) : '';
   const label = `${c.key ? c.key + ' ' : ''}${c.name}`;
-  if (/test manager connect/i.test(route)) {
+  if (/^\s*manual\s*$/i.test(route)) {
+    const where = res.link ? `[the execution in Test Manager](${res.link})` : 'the execution in Test Manager';
+    lines.push(`| ${label} | Manual | left for the tester: open ${where} and raise a defect on this result; Test Manager Connect opens the GitHub issue |`);
+  } else if (/test manager connect/i.test(route)) {
     if (c.defectId && !/^0{8}-/.test(c.defectId)) { lines.push(`| ${label} | Test Manager Connect | defect already raised |`); continue; }
     if (dry) { lines.push(`| ${label} | Test Manager Connect | (dry run) would raise a Test Manager defect |`); continue; }
     const d = uip(['tm', 'defects', 'create', '--project-key', project, '--execution-id', res.executionId, '--test-case-id', c.testCaseId]);
