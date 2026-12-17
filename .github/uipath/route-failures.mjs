@@ -34,8 +34,10 @@ function uip(args) {
 }
 
 // The test case's "Issue route" value (the field is a label field: an array of values, keyed without spaces).
+const routeError = {};
 function routeOf(testCaseId) {
   const r = uip(['tm', 'customfield', 'label', 'list', '--project-key', project, '--object-type', 'TestCase', '--object-id', testCaseId]);
+  if (!r.ok) { routeError[testCaseId] = r.message || 'unknown error'; console.log(`Could not read "${FIELD}" of test case ${testCaseId}: ${routeError[testCaseId]}`); }
   const rows = r.ok ? (Array.isArray(r.data) ? r.data : []) : [];
   for (const row of rows) {
     const values = row.Values || {};
@@ -91,7 +93,10 @@ for (const c of (res.cases || []).filter(x => x.result === 'Failed')) {
     const j = uip(['maestro', 'flow', 'process', 'run', key, folder, '--inputs', JSON.stringify(inputs)]);
     lines.push(`| ${label} | Maestro | ${j.ok ? 'Maestro flow started: it opens the GitHub issue' : 'flow not started: ' + j.message} |`);
   } else {
-    lines.push(`| ${label} | ${route || '(empty)'} | no issue |`);
+    const err = routeError[c.testCaseId];
+    lines.push(err
+      ? `| ${label} | (could not read) | no issue: reading the "${FIELD}" field failed: ${String(err).replace(/[|\n]/g, ' ').slice(0, 200)} |`
+      : `| ${label} | ${route || '(empty)'} | no issue |`);
   }
 }
 
