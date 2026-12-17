@@ -158,13 +158,6 @@
           </Sequence>
         </ActivityAction>
       </uix:NApplicationCard.Body>
-      <uix:NApplicationCard.OCREngine>
-        <ActivityFunc x:TypeArguments="sd:Image, scg:IEnumerable(scg:KeyValuePair(sd1:Rectangle, x:String))">
-          <ActivityFunc.Argument>
-            <DelegateInArgument x:TypeArguments="sd:Image" Name="Image" />
-          </ActivityFunc.Argument>
-        </ActivityFunc>
-      </uix:NApplicationCard.OCREngine>
       <uix:NApplicationCard.TargetApp>
         <uix:TargetApp Area="-14, -14, 3868, 2320" BrowserType="Chrome" ContentHash="vhKMxy8c5kivU-G2TUKD-A" InformativeScreenshot="e659f7558d9e8f16e9b6f094971aaa90.jpg" Reference="MXFwKP-JcUG1AcFsdB6tBw/ipRql66W9k2Vw4UllfluYQ" Selector="&lt;html app='chrome.exe' title='*UiBank Loans*' url='*' /&gt;" Url="[AppUrl]" Version="V3">
           <uix:TargetApp.SapInfo>
