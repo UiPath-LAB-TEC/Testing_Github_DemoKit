@@ -12,13 +12,13 @@
   "entitiesStores": [],
   "schemaVersion": "4.1",
   "studioVersion": "27.0.208.0",
-  "projectVersion": "3.0.0",
+  "projectVersion": "3.0.1",
   "runtimeOptions": {
     "autoDispose": false,
     "netFrameworkLazyLoading": false,
     "isPausable": false,
     "isAttended": false,
-    "requiresUserInteraction": false,
+    "requiresUserInteraction": true,
     "supportsPersistence": false,
     "workflowSerialization": "NewtonsoftJson",
     "excludedLoggedData": [
@@ -90,5 +90,5 @@
   "isTemplate": false,
   "templateProjectData": {},
   "publishData": {},
-  "targetFramework": "Windows"
+  "targetFramework": "Portable"
 }
