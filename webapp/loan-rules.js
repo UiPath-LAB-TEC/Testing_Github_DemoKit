@@ -1,9 +1,9 @@
 // Version 3.0 loan rules (made-up demo rules, not real lending policy)
-//   Approved when the applicant is 18 or older, the amount is up to $100,000,
+//   Approved when the applicant is 18 or older, the amount is up to $90,000,
 //   and the yearly repayment is no more than 40% of yearly income.
 //   Rate by term: up to 3 years 6.5%, up to 5 years 7.5%, 10 years 8.5% (new in 3.0).
 //   New in 3.0: loan purpose, and the result shows the rate and monthly payment.
-const MAX_AMOUNT = 100000;
+const MAX_AMOUNT = 90000;
 
 const rateForTerm = term => term <= 3 ? 6.5 : term <= 5 ? 7.5 : 8.5;
 const monthlyPayment = (amount, rate, term) =>
@@ -11,7 +11,7 @@ const monthlyPayment = (amount, rate, term) =>
 
 function decideLoan({ amount, term, income, age }) {
   if (age < 18) return { approved: false, reason: 'Applicant must be 18 or older' };
-  if (amount > MAX_AMOUNT) return { approved: false, reason: 'Amount is above the $100,000 limit' };
+  if (amount > MAX_AMOUNT) return { approved: false, reason: 'Amount is above the $90,000 limit' };
   const monthly = monthlyPayment(amount, rateForTerm(term), term);
   if (monthly * 12 > income * 0.4) return { approved: false, reason: 'Repayments are more than 40% of income' };
   return { approved: true, reason: 'Meets all loan rules', rate: rateForTerm(term), monthly };
