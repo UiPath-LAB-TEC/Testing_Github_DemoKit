@@ -30,6 +30,9 @@ To run it on your machine: `python -m http.server 8091 --directory webapp`, then
 Open `project.json` in UiPath Studio. Test cases are in `Tests/`, the steps in `Workflows/ApplyForLoan.xaml`
 and the screen elements in the Object Repository. Each test case has an `in_AppUrl` argument: its default
 is the branch's own site, and the pipeline passes the address of the version it just deployed.
+In Test Manager each test case declares `in_AppUrl` as a parameter: without it Test Manager drops the
+value and the robots test the default site. The pipeline checks the URL the robots received and fails
+the run if it is not the one it deployed.
 
 | Test case | Versions |
 |---|---|

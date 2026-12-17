@@ -38,16 +38,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FINAL = ['finished', 'passed', 'failed', 'cancelled', 'canceled'];
 
 // 1. Start the test set, passing the URL of this version as the in_AppUrl parameter.
+//    Test Manager only passes a value when the test cases declare in_AppUrl as a parameter, and a
+//    String value must be a quoted literal ("\"https://...\""); otherwise the CLI drops it silently
+//    and the robots test the default URL. Step 3 checks that the URL really reached the robots.
 let started = null;
 if (appUrl) {
-  writeFileSync(`${outDir}/input.json`, JSON.stringify([{ name: 'in_AppUrl', type: 'String', value: appUrl }]));
-  started = uip(['tm', 'testsets', 'run', '--test-set-key', key, '--input-path', `${outDir}/input.json`], { allowFail: true });
-  if (!started) {
-    // Fall back to the default URL only when the test set does not take in_AppUrl; any other error
-    // (403 because the external app has no role in the project, a wrong key, ...) stops the run here.
-    if (!/in_AppUrl|parameter|argument|input/i.test(lastError)) throw new Error(lastError);
-    console.log(`Test set has no in_AppUrl parameter (${lastError}): running it with its default URL.`);
-  }
+  writeFileSync(`${outDir}/input.json`, JSON.stringify([{ name: 'in_AppUrl', value: JSON.stringify(appUrl) }]));
+  started = uip(['tm', 'testsets', 'run', '--test-set-key', key, '--input-path', `${outDir}/input.json`]);
 }
 started ??= uip(['tm', 'testsets', 'run', '--test-set-key', key]);
 const executionId = pick(started, 'ExecutionId', 'Id');
@@ -92,11 +89,22 @@ try {
     }
   }
   for (const c of r.cases) delete c.info;
+  // The arguments the robots actually received, as Test Manager recorded them on each test case log.
+  r.testedUrls = [...new Set((Array.isArray(logs) ? logs : pick(logs, 'Items') || []).map(l => {
+    try { return pick(JSON.parse(pick(l, 'InputArguments') || '{}'), 'in_AppUrl') || ''; } catch { return ''; }
+  }))];
 } catch (e) { r.cases = []; console.log(`Could not read the test case results: ${e.message}`); }
+// Check the robots received this version's URL, so a dropped parameter fails the run instead of
+// quietly testing another version.
+if (appUrl) {
+  r.testedUrl = (r.testedUrls || []).find(u => u !== appUrl) ?? (r.testedUrls || [])[0] ?? '';
+  r.urlVerified = r.testedUrl === appUrl;
+  console.log(r.urlVerified ? `✔ The robots received in_AppUrl = ${appUrl}` : `✖ The robots received ${r.testedUrl || 'no in_AppUrl'}, not ${appUrl}`);
+}
 r.link = tmBase ? `${tmBase}/${project}/testexecutions/${executionId}` : '';
 
 const failed = r.cases.filter(c => c.result === 'Failed');
-const ok = r.done && !failed.length && !['cancelled', 'canceled'].includes(String(r.status).toLowerCase()) && r.passed + r.failed > 0;
+const ok = r.done && r.urlVerified !== false && !failed.length && !['cancelled', 'canceled'].includes(String(r.status).toLowerCase()) && r.passed + r.failed > 0;
 
 // 4. Markdown for the pull request comment, job summary and issue.
 const icon = c => c.result === 'Passed' ? '✅' : c.result === 'Failed' ? '❌' : '⚪';
@@ -108,6 +116,7 @@ for (const c of r.cases) md += `| ${icon(c)} | ${c.key ? c.key + ' ' : ''}${c.na
 for (const c of failed) if (c.failureMessage) md += `\n- **${c.name}**: ${c.failureMessage}`;
 if (failed.some(c => c.failureMessage)) md += '\n';
 if (failed.length) md += `\nOpen the execution in Test Manager for the failed step, the error and the screenshot.\n`;
+if (r.urlVerified === false) md += `\n⚠️ The robots tested ${r.testedUrl || 'their default URL'} instead of ${appUrl}: the in_AppUrl parameter did not reach them, so these results are not for this version.\n`;
 if (r.done && r.passed + r.failed === 0) md += `\n⚠️ The test set finished without results. Check the robot and the test set's package.\n`;
 
 writeFileSync(`${outDir}/results.json`, JSON.stringify({ ok, ...r }, null, 2));
