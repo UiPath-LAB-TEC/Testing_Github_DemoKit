@@ -61,7 +61,7 @@ Each test case in Test Manager has a custom field **Issue route**. When a test c
 |---|---|
 | Test Manager Connect | The pipeline raises a Test Manager defect on the failed result. Test Manager Connect syncs the defect to GitHub Issues, and the issue's status back to the defect |
 | Manual | Nothing automatic. The job summary links the Test Manager execution; the tester raises the defect on the failed result, and Test Manager Connect syncs it to GitHub Issues |
-| Maestro | The Maestro flow *CreateTestFailureIssue* starts and opens the GitHub issue through the Integration Service GitHub connector, with the branch, app version, package version and Test Manager link |
+| Maestro | The Maestro flow *GithubAgenticDevOps* starts: a Defect Analyzer agent triages the failure and looks for a duplicate issue, a reviewer approves in Action Center, and the flow opens the GitHub issue through the Integration Service GitHub connector, with the branch, app version, package version, failure and Test Manager link |
 | empty | No issue |
 
 Change the field on a test case in Test Manager to move it to another route; nothing in the repository changes.
@@ -73,7 +73,7 @@ Change the field on a test case in Test Manager to move it to another route; not
    Orchestrator scopes to start a job (for the Maestro flow); and a Test Manager project linked to an
    Orchestrator folder with serverless robots (the test project is cross-platform).
    - **Maestro route**: an Integration Service GitHub connection, and the Maestro solution
-     *UiBank Test Failure Issues* (flow CreateTestFailureIssue, kept in the demo kit) deployed.
+     *GithubAgenticDevOps* (kept in the demo kit) deployed.
    - **Test Manager Connect and Manual routes**: an integration in Test Manager Connect between the Test Manager
      project's defects and this repository's GitHub Issues.
 2. **Test Manager**: publish the tests of each release branch from Studio (Publish > Orchestrator
