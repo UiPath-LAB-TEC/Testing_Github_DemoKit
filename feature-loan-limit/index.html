@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UiBank Loans - Sign in</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="logo" href="#/apply"><span>Ui</span>Bank <small>Loans</small></a>
+    <div class="version" id="appVersion" title="Version of the app you are testing">version</div>
+    <a class="signout" id="logoutButton" href="#/login" onclick="signOut()">Sign out</a>
+  </div>
+</header>
+
+<main>
+  <!-- Sign in -->
+  <section class="view" id="view-login" data-title="UiBank Loans - Sign in">
+    <div class="card">
+      <h1>Sign in</h1>
+      <p class="sub">Demo app for UiPath Test Cloud. Not a real bank.</p>
+      <form id="loginForm" novalidate>
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="off">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password">
+        <div class="err" id="login-err">Wrong username or password.</div>
+        <button class="btn" id="loginButton" type="submit">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Apply -->
+  <section class="view" id="view-apply" data-title="UiBank Loans - Apply">
+    <div class="card">
+      <h1>Apply for a loan</h1>
+      <p class="sub">Loans from $1 up to $100,000.</p>
+      <form id="loanForm" novalidate>
+        <label for="amount">Loan amount ($)</label>
+        <input id="amount" name="amount" type="number" step="0.01">
+        <div class="err" id="amount-err">Enter a loan amount greater than 0.</div>
+
+        <label for="term">Loan term (years)</label>
+        <select id="term" name="term">
+          <option value="">Select a term</option>
+          <option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option>
+        </select>
+        <div class="err" id="term-err">Select a loan term.</div>
+
+        <label for="purpose">Loan purpose</label>
+        <select id="purpose" name="purpose">
+          <option value="">Select a purpose (optional)</option>
+          <option>Home improvement</option><option>Car</option><option>Education</option><option>Other</option>
+        </select>
+
+        <label for="age">Age</label>
+        <input id="age" name="age" type="number">
+        <div class="err" id="age-err">Enter your age.</div>
+
+        <label for="income">Yearly income before tax ($)</label>
+        <input id="income" name="income" type="number">
+        <div class="err" id="income-err">Enter your yearly income.</div>
+
+        <button class="btn" id="submitButton" type="submit">Submit application</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section class="view" id="view-result" data-title="UiBank Loans - Result">
+    <div class="card">
+      <h1>Application result</h1>
+      <div class="status" id="loanStatus"></div>
+      <table id="resultTable"></table>
+      <button class="btn" id="newApplicationButton" onclick="go('/apply')">New application</button>
+    </div>
+  </section>
+</main>
+
+<footer>Fictitious demo app for UiPath Test Cloud. Each Git branch is deployed as its own version.</footer>
+
+<script src="app.js"></script>
+<script src="loan-rules.js"></script>
+<script>start();</script>
+</body>
+</html>
