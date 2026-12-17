@@ -79,8 +79,19 @@ try {
       defectId: pick(l, 'DefectId') || '',
       result: pick(l, 'Result') || 'None',
       version: pick(l, 'PackageVersion', 'Version') || '',
+      info: pick(l, 'Info') || '',
     };
   });
+  // Why each failed test failed: the robot error, else the first failed verification.
+  for (const c of r.cases.filter(x => x.result === 'Failed')) {
+    try { c.failureMessage = JSON.parse(c.info).Title || ''; } catch { c.failureMessage = ''; }
+    if (!c.failureMessage && c.logId) {
+      const a = uip(['tm', 'testcaselog', 'list-assertions', '--project-key', project, '--test-case-log-id', c.logId], { allowFail: true });
+      const bad = (Array.isArray(a) ? a : []).find(x => pick(x, 'Succeeded') === false);
+      if (bad) c.failureMessage = [pick(bad, 'Message'), pick(bad, 'Payload')].filter(Boolean).join(': ');
+    }
+  }
+  for (const c of r.cases) delete c.info;
 } catch (e) { r.cases = []; console.log(`Could not read the test case results: ${e.message}`); }
 r.link = tmBase ? `${tmBase}/${project}/testexecutions/${executionId}` : '';
 
@@ -94,6 +105,8 @@ md += `Tested **${process.env.BRANCH || ''}** (commit \`${(process.env.GITHUB_SH
 md += `**Test set ${key}**: ${r.status}${r.link ? ` · [open the execution in Test Manager](${r.link})` : ''}\n\n`;
 md += `| | Test case | Package version | Result |\n|---|---|---|---|\n`;
 for (const c of r.cases) md += `| ${icon(c)} | ${c.key ? c.key + ' ' : ''}${c.name} | ${c.version} | ${c.result} |\n`;
+for (const c of failed) if (c.failureMessage) md += `\n- **${c.name}**: ${c.failureMessage}`;
+if (failed.some(c => c.failureMessage)) md += '\n';
 if (failed.length) md += `\nOpen the execution in Test Manager for the failed step, the error and the screenshot.\n`;
 if (r.done && r.passed + r.failed === 0) md += `\n⚠️ The test set finished without results. Check the robot and the test set's package.\n`;
 

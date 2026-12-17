@@ -2,8 +2,8 @@
 // in the Test Manager custom field "Issue route":
 //   "Test Manager Connect" -> a Test Manager defect on the failed result; Test Manager Connect syncs it to
 //                             GitHub Issues (and the issue's status back to the defect).
-//   "Maestro"              -> starts the Maestro flow CreateTestFailureIssue, which opens the GitHub issue
-//                             through the Integration Service GitHub connector.
+//   "Maestro"              -> starts the Maestro flow GithubAgenticDevOps (agent triage, duplicate search, review),
+//                             which opens the GitHub issue through the Integration Service GitHub connector.
 //   "Manual"               -> nothing automatic: the summary asks the tester to raise the defect in Test Manager
 //                             (Test Manager Connect then opens the GitHub issue).
 //   empty / other          -> no issue.
@@ -72,14 +72,22 @@ for (const c of (res.cases || []).filter(x => x.result === 'Failed')) {
         `- Branch: \`${branch}\` · commit \`${(process.env.GITHUB_SHA || '').slice(0, 7)}\``,
         `- App version tested: ${process.env.APP_URL || 'default URL'}`,
         `- Package version: ${c.version || 'n/a'}`,
-        res.link ? `- Test Manager execution: ${res.link}` : '',
-        process.env.RUN_URL ? `- Workflow run: ${process.env.RUN_URL}` : '',
+        c.failureMessage ? `- Failure: ${c.failureMessage}` : null,
+        res.link ? `- Test Manager execution: ${res.link}` : null,
+        process.env.RUN_URL ? `- Workflow run: ${process.env.RUN_URL}` : null,
         '',
-        'Opened by the UiPath Maestro flow CreateTestFailureIssue (Issue route: Maestro).',
-      ].filter(Boolean).join('\n'),
+        'Opened by the UiPath Maestro flow GithubAgenticDevOps (Issue route: Maestro).',
+      ].filter(x => x !== null).join('\n'),
       labels: ['test-failure', 'maestro'],
+      testCaseKey: c.key || '',
+      testCaseName: c.name || '',
+      executionId: res.executionId || '',
+      branch,
+      commit: process.env.GITHUB_SHA || '',
+      failureMessage: c.failureMessage || '',
+      runUrl: process.env.RUN_URL || '',
     };
-    if (dry) { lines.push(`| ${label} | Maestro | (dry run) would start the flow: ${inputs.title} |`); continue; }
+    if (dry) { lines.push(`| ${label} | Maestro | (dry run) would start the flow with ${JSON.stringify(inputs).replace(/\|/g, '/')} |`); continue; }
     const j = uip(['maestro', 'flow', 'process', 'run', key, folder, '--inputs', JSON.stringify(inputs)]);
     lines.push(`| ${label} | Maestro | ${j.ok ? 'Maestro flow started: it opens the GitHub issue' : 'flow not started: ' + j.message} |`);
   } else {
