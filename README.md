@@ -70,7 +70,7 @@ Change the field on a test case in Test Manager to move it to the other route; n
 1. **UiPath**: an external application (confidential) with the Test Manager scopes `TM.Projects`,
    `TM.TestSets`, `TM.TestExecutions` and the scopes to read custom fields and raise defects, plus the
    Orchestrator scopes to start a job (for the Maestro flow); and a Test Manager project linked to an
-   Orchestrator folder with a robot that can run Chrome.
+   Orchestrator folder with serverless robots (the test project is cross-platform).
    - **Maestro route**: an Integration Service GitHub connection, and the Maestro solution
      *UiBank Test Failure Issues* (flow CreateTestFailureIssue, kept in the demo kit) deployed.
    - **Test Manager Connect route**: an integration in Test Manager Connect between the Test Manager
