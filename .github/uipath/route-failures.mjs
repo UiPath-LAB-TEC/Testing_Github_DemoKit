@@ -21,6 +21,24 @@ const project = res.key.split(':')[0];
 const FIELD = 'Issue route';
 const dry = process.env.ROUTE_DRY_RUN === '1';
 
+// Start the Maestro flow as the pipeline's external app. `uip maestro flow process run` always sends
+// runAsMe: true, which Orchestrator refuses for an app with no user, so call StartJobs directly with
+// RunAsMe: false. The process key may carry a version (":1.0.2"); a redeploy falls back to the same name.
+function startMaestro(processKey, folderKey, inputs) {
+  const list = uip(['maestro', 'flow', 'process', 'list', '--folder-key', folderKey]);
+  if (!list.ok) return { ok: false, message: `could not list the flows: ${list.message}` };
+  const flows = Array.isArray(list.data) ? list.data : [];
+  const base = processKey.split(':')[0];
+  const flow = flows.find(f => f.ProcessKey === processKey) || flows.find(f => String(f.ProcessKey).split(':')[0] === base);
+  if (!flow) return { ok: false, message: `no flow ${processKey} in folder ${folderKey}` };
+  const file = `${process.env.RUNNER_TEMP || '.'}/maestro-start.json`;
+  writeFileSync(file, JSON.stringify({ startInfo: { ReleaseKey: flow.ReleaseKey, InputArguments: JSON.stringify(inputs), RunAsMe: false } }));
+  const r = uip(['api', 'orchestrator_/odata/Jobs/UiPath.Server.Configuration.OData.StartJobs', '--method', 'POST', '--input', file, '--folder-key', folderKey]);
+  if (!r.ok) return { ok: false, message: [r.message, r.instructions].filter(Boolean).join(' ') };
+  const job = (r.data && (r.data.value || (r.data.Body && r.data.Body.value)) || [])[0] || {};
+  return { ok: true, job: job.Key || job.Id || 'started' };
+}
+
 function uip(args) {
   let out;
   try {
@@ -30,7 +48,7 @@ function uip(args) {
   const start = out.indexOf('{'), end = out.lastIndexOf('}');
   if (start < 0) return { ok: false, message: out.trim().slice(0, 300) };
   const env = JSON.parse(out.slice(start, end + 1));
-  return { ok: env.Result === 'Success', data: env.Data, message: env.Message || env.Instructions || '' };
+  return { ok: env.Result === 'Success', data: env.Data, message: env.Message || env.Instructions || '', instructions: env.Instructions || '' };
 }
 
 // The test case's "Issue route" value (the field is a label field: an array of values, keyed without spaces).
@@ -90,8 +108,8 @@ for (const c of (res.cases || []).filter(x => x.result === 'Failed')) {
       runUrl: process.env.RUN_URL || '',
     };
     if (dry) { lines.push(`| ${label} | Maestro | (dry run) would start the flow with ${JSON.stringify(inputs).replace(/\|/g, '/')} |`); continue; }
-    const j = uip(['maestro', 'flow', 'process', 'run', key, folder, '--inputs', JSON.stringify(inputs)]);
-    lines.push(`| ${label} | Maestro | ${j.ok ? 'Maestro flow started: it opens the GitHub issue' : 'flow not started: ' + j.message} |`);
+    const j = startMaestro(key, folder, inputs);
+    lines.push(`| ${label} | Maestro | ${j.ok ? `Maestro flow started (job ${j.job}): it opens the GitHub issue` : 'flow not started: ' + String(j.message).replace(/[|\n]/g, ' ').slice(0, 200)} |`);
   } else {
     const err = routeError[c.testCaseId];
     lines.push(err
