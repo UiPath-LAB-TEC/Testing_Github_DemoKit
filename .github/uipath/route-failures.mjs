@@ -1,12 +1,13 @@
 // Sends every failed test case of a Test Manager run to GitHub Issues by the route its test case asks for,
 // in the Test Manager custom field "Issue route":
-//   "Test Manager Connect" -> a Test Manager defect on the failed result; Test Manager Connect syncs it to
-//                             GitHub Issues (and the issue's status back to the defect).
-//   "Maestro"              -> starts the Maestro flow GithubAgenticDevOps (agent triage, duplicate search, review),
-//                             which opens the GitHub issue through the Integration Service GitHub connector.
-//   "Manual"               -> nothing automatic: the summary asks the tester to raise the defect in Test Manager
-//                             (Test Manager Connect then opens the GitHub issue).
-//   empty / other          -> no issue.
+//   "Manual"     -> nothing automatic: the summary asks the tester to raise the defect in Test Manager
+//                   (Test Manager Connect then opens the GitHub issue).
+//   "Automated"  -> a Test Manager defect on the failed result; Test Manager Connect syncs it to
+//                   GitHub Issues (and the issue's status back to the defect).
+//   "Agentic"    -> starts the Maestro flow GithubAgenticDevOps (agent triage, duplicate search, review),
+//                   which opens the GitHub issue through the Integration Service GitHub connector.
+//   empty / other -> no issue.
+// The earlier names still work: "Test Manager Connect" = Automated, "Maestro" = Agentic.
 // Usage: node .github/uipath/route-failures.mjs <out-dir>   (reads <out-dir>/results.json from run-testset.mjs)
 // Needs: `uip login` already done.
 // Env:   MAESTRO_PROCESS_KEY, MAESTRO_FOLDER_KEY   the deployed flow (`uip maestro flow process list`)
@@ -75,14 +76,14 @@ for (const c of (res.cases || []).filter(x => x.result === 'Failed')) {
   if (/^\s*manual\s*$/i.test(route)) {
     const where = res.link ? `[the execution in Test Manager](${res.link})` : 'the execution in Test Manager';
     lines.push(`| ${label} | Manual | left for the tester: open ${where} and raise a defect on this result; Test Manager Connect opens the GitHub issue |`);
-  } else if (/test manager connect/i.test(route)) {
-    if (c.defectId && !/^0{8}-/.test(c.defectId)) { lines.push(`| ${label} | Test Manager Connect | defect already raised |`); continue; }
-    if (dry) { lines.push(`| ${label} | Test Manager Connect | (dry run) would raise a Test Manager defect |`); continue; }
+  } else if (/^\s*automated\s*$|test manager connect/i.test(route)) {
+    if (c.defectId && !/^0{8}-/.test(c.defectId)) { lines.push(`| ${label} | Automated | defect already raised |`); continue; }
+    if (dry) { lines.push(`| ${label} | Automated | (dry run) would raise a Test Manager defect |`); continue; }
     const d = uip(['tm', 'defects', 'create', '--project-key', project, '--execution-id', res.executionId, '--test-case-id', c.testCaseId, ...(res.link ? ['--detail-link', res.link] : [])]);
-    lines.push(`| ${label} | Test Manager Connect | ${d.ok ? 'Test Manager defect raised: Test Manager Connect opens the GitHub issue' : 'defect not raised: ' + d.message} |`);
-  } else if (/maestro/i.test(route)) {
+    lines.push(`| ${label} | Automated | ${d.ok ? 'Test Manager defect raised: Test Manager Connect opens the GitHub issue' : 'defect not raised: ' + d.message} |`);
+  } else if (/^\s*agentic\s*$|maestro/i.test(route)) {
     const key = process.env.MAESTRO_PROCESS_KEY, folder = process.env.MAESTRO_FOLDER_KEY;
-    if (!key || !folder) { lines.push(`| ${label} | Maestro | not started: set the variables MAESTRO_PROCESS_KEY and MAESTRO_FOLDER_KEY |`); continue; }
+    if (!key || !folder) { lines.push(`| ${label} | Agentic | not started: set the variables MAESTRO_PROCESS_KEY and MAESTRO_FOLDER_KEY |`); continue; }
     const inputs = {
       repo,
       title: `Test failure: ${c.name}${c.key ? ` (${c.key})` : ''} on ${branch}`,
@@ -96,7 +97,7 @@ for (const c of (res.cases || []).filter(x => x.result === 'Failed')) {
         res.link ? `- Test Manager execution: ${res.link}` : null,
         process.env.RUN_URL ? `- Workflow run: ${process.env.RUN_URL}` : null,
         '',
-        'Opened by the UiPath Maestro flow GithubAgenticDevOps (Issue route: Maestro).',
+        'Opened by the UiPath Maestro flow GithubAgenticDevOps (Issue route: Agentic).',
       ].filter(x => x !== null).join('\n'),
       labels: ['test-failure', 'maestro'],
       testCaseKey: c.key || '',
@@ -107,9 +108,9 @@ for (const c of (res.cases || []).filter(x => x.result === 'Failed')) {
       failureMessage: c.failureMessage || '',
       runUrl: process.env.RUN_URL || '',
     };
-    if (dry) { lines.push(`| ${label} | Maestro | (dry run) would start the flow with ${JSON.stringify(inputs).replace(/\|/g, '/')} |`); continue; }
+    if (dry) { lines.push(`| ${label} | Agentic | (dry run) would start the flow with ${JSON.stringify(inputs).replace(/\|/g, '/')} |`); continue; }
     const j = startMaestro(key, folder, inputs);
-    lines.push(`| ${label} | Maestro | ${j.ok ? `Maestro flow started (job ${j.job}): it opens the GitHub issue` : 'flow not started: ' + String(j.message).replace(/[|\n]/g, ' ').slice(0, 200)} |`);
+    lines.push(`| ${label} | Agentic | ${j.ok ? `Maestro flow started (job ${j.job}): it opens the GitHub issue` : 'flow not started: ' + String(j.message).replace(/[|\n]/g, ' ').slice(0, 200)} |`);
   } else {
     const err = routeError[c.testCaseId];
     lines.push(err

@@ -8,7 +8,7 @@
 # Pull request                 -> deploy the PR's version, run the branch's Test Manager test set
 #                                 against it, post the results on the PR. A failure fails the check
 #                                 (blocks the merge with branch protection); each failed test case goes to GitHub
-#                                 Issues by its Test Manager "Issue route" (Test Manager Connect or Maestro).
+#                                 Issues by its Test Manager "Issue route" (Manual, Automated or Agentic).
 # Push to main or release/*    -> deploy, then run that branch's test set (the regression for that version).
 # Actions tab > Run workflow   -> the same, on demand, for the branch you pick.
 #
@@ -125,8 +125,8 @@ jobs:
       - name: Run the test set against this version and wait
         run: node .github/uipath/run-testset.mjs "$TESTSET_KEY" tm-results
       - name: Send failures to GitHub Issues by each test case's Issue route
-        # Test Manager custom field "Issue route": "Test Manager Connect" raises a Test Manager defect, which
-        # Test Manager Connect syncs to GitHub Issues; "Maestro" starts the Maestro flow that opens the issue.
+        # Test Manager custom field "Issue route": "Manual" leaves it to the tester; "Automated" raises a Test
+        # Manager defect, which Test Manager Connect syncs to GitHub Issues; "Agentic" starts the Maestro flow.
         if: failure() && hashFiles('tm-results/results.json') != ''
         env:
           MAESTRO_PROCESS_KEY: ${{ vars.MAESTRO_PROCESS_KEY }}

@@ -62,9 +62,9 @@ Each test case in Test Manager has a custom field **Issue route**. When a test c
 
 | Issue route | What happens |
 |---|---|
-| Test Manager Connect | The pipeline raises a Test Manager defect on the failed result. Test Manager Connect syncs the defect to GitHub Issues, and the issue's status back to the defect |
 | Manual | Nothing automatic. The job summary links the Test Manager execution; the tester raises the defect on the failed result, and Test Manager Connect syncs it to GitHub Issues |
-| Maestro | The Maestro flow *GithubAgenticDevOps* starts: a Defect Analyzer agent triages the failure and looks for a duplicate issue, a reviewer approves in Action Center, and the flow opens the GitHub issue through the Integration Service GitHub connector, with the branch, app version, package version, failure and Test Manager link |
+| Automated | The pipeline raises a Test Manager defect on the failed result. Test Manager Connect syncs the defect to GitHub Issues, and the issue's status back to the defect |
+| Agentic | The Maestro flow *GithubAgenticDevOps* starts: a Defect Analyzer agent triages the failure and looks for a duplicate issue, a reviewer approves in Action Center, and the flow opens the GitHub issue through the Integration Service GitHub connector, with the branch, app version, package version, failure and Test Manager link |
 | empty | No issue |
 
 Change the field on a test case in Test Manager to move it to another route; nothing in the repository changes.
@@ -75,9 +75,9 @@ Change the field on a test case in Test Manager to move it to another route; not
    `TM.TestSets`, `TM.TestExecutions` and the scopes to read custom fields and raise defects, plus the
    Orchestrator scopes to start a job (for the Maestro flow); and a Test Manager project linked to an
    Orchestrator folder with serverless robots (the test project is cross-platform).
-   - **Maestro route**: an Integration Service GitHub connection, and the Maestro solution
+   - **Agentic route**: an Integration Service GitHub connection, and the Maestro solution
      *GithubAgenticDevOps* (kept in the demo kit) deployed.
-   - **Test Manager Connect and Manual routes**: an integration in Test Manager Connect between the Test Manager
+   - **Manual and Automated routes**: an integration in Test Manager Connect between the Test Manager
      project's defects and this repository's GitHub Issues.
 2. **Test Manager**: publish the tests of each release branch from Studio (Publish > Orchestrator
    tenant feed: 1.0.x from `release/1.0`, 2.0.x from `release/2.0`, 3.0.x from `main`), then create one
@@ -86,7 +86,7 @@ Change the field on a test case in Test Manager to move it to another route; not
 3. **GitHub repository settings**:
    - Secrets and variables > Actions > **Secrets**: `UIPATH_CLIENT_ID`, `UIPATH_CLIENT_SECRET`
    - **Variables**: `UIPATH_URL` (for example `https://cloud.uipath.com`), `UIPATH_ORG`, `UIPATH_TENANT`,
-     `TM_REGRESSION_TESTSET_KEY`, and for the Maestro route `MAESTRO_PROCESS_KEY` and `MAESTRO_FOLDER_KEY`
+     `TM_REGRESSION_TESTSET_KEY`, and for the Agentic route `MAESTRO_PROCESS_KEY` and `MAESTRO_FOLDER_KEY`
      (from `uip maestro flow process list`)
    - Actions > General > Workflow permissions: Read and write
    - Pages: Deploy from a branch > `gh-pages` / (root), after the first pipeline run creates it
