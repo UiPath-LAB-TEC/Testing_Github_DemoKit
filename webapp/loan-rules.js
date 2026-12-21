@@ -3,7 +3,7 @@
 //   and the yearly repayment is no more than 40% of yearly income.
 //   Rate by term: up to 3 years 6.5%, up to 5 years 7.5%, 10 years 8.5% (new in 3.0).
 //   New in 3.0: loan purpose, and the result shows the rate and monthly payment.
-const MAX_AMOUNT = 100000;
+const MAX_AMOUNT = 90000;
 
 const rateForTerm = term => term <= 3 ? 6.5 : term <= 5 ? 7.5 : 8.5;
 const monthlyPayment = (amount, rate, term) =>
