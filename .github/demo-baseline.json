@@ -1,0 +1,39 @@
+{
+  "_about": "What Reset demo keeps. Everything else the demo creates is removed or closed. Branch commits live in tags baseline/<branch> (release/2.0 -> baseline/release-2.0), written by the reset workflow in mode record-baseline (admins only). 'pin' fixes a branch's baseline commit; without it, record-baseline takes the branch's current head.",
+  "repository": "UiPath-LAB-TEC/Testing_Github_DemoKit",
+  "branches": {
+    "main": {},
+    "release/1.0": {},
+    "release/2.0": {},
+    "feature-loan-approved": { "pin": "556118b" },
+    "feature-loan-declined": {}
+  },
+  "pagesBranch": "gh-pages",
+  "tags": ["v1.0.0", "v2.0.0", "v3.0.0"],
+  "issues": [2],
+  "testManager": {
+    "project": "UBL",
+    "testCases": {
+      "UBL:1": "ApproveLoanWith3YearTerm",
+      "UBL:2": "ApproveLoanAtMaximum100000",
+      "UBL:3": "ApproveSmallLoanOf999Dollars",
+      "UBL:4": "DeclineApplicantAged17",
+      "UBL:5": "DeclineLoanAbove100000",
+      "UBL:6": "DeclineWhenRepaymentsExceed40PercentOfIncome"
+    },
+    "testSets": {
+      "UBL:7": "UiBank Loans v1.0",
+      "UBL:8": "UiBank Loans v2.0",
+      "UBL:9": "UiBank Loans v3.0 regression"
+    },
+    "requirements": {
+      "UBL:10": "Applicants aged 18 or over can apply for a loan",
+      "UBL:11": "Loan amounts up to $100,000 are approved; larger amounts are declined"
+    },
+    "recordedAt": "2026-12-21T00:00:00Z"
+  },
+  "packages": {
+    "name": "Testing_Github_DemoKit",
+    "versions": ["1.0.2", "2.0.2", "3.0.2", "1.0.3", "2.0.3", "3.0.3"]
+  }
+}

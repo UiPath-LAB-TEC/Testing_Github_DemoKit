@@ -1,0 +1,175 @@
+# Reset demo: put the repository and the Test Cloud demo data back to the baseline, whatever a demo changed.
+#
+# The baseline: .github/demo-baseline.json (branches, tags, issues, Test Manager items and package versions to
+# keep) plus tags baseline/<branch> holding each kept branch's commit (release/2.0 -> baseline/release-2.0).
+#
+# Modes (Actions > Reset demo > Run workflow, or the Reset demo button in the demo kit hub):
+#   dry-run          list what a reset would change; change nothing
+#   reset            close every open pull request and every issue not kept, delete every branch, tag and release
+#                    not in the baseline, force every kept branch (main included) back to its baseline commit,
+#                    rebuild GitHub Pages from those commits, cancel waiting Maestro runs, close open defects and
+#                    delete Test Manager items added since the baseline
+#   record-baseline  repository admins only: write the baseline/* tags from the branches' current heads (or the
+#                    'pin' in demo-baseline.json). Run once after changing the demo on purpose.
+#
+# Pushes use the secret RESET_DEPLOY_KEY (a deploy key allowed to bypass the branch and tag rulesets) when it is
+# set, otherwise the workflow token. Never runs outside the demo repository.
+name: Reset demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to do
+        type: choice
+        options: [dry-run, reset, record-baseline]
+        default: dry-run
+      run_regression:
+        description: After a reset, run "UiPath Test Cloud" on main
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: reset-demo
+  cancel-in-progress: false
+
+env:
+  MODE: ${{ inputs.mode }}
+
+jobs:
+  github:
+    name: GitHub
+    if: github.repository == 'UiPath-LAB-TEC/Testing_Github_DemoKit'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Only admins record a baseline
+        if: inputs.mode == 'record-baseline'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data } = await github.rest.repos.getCollaboratorPermissionLevel({ ...context.repo, username: context.actor })
+            if (data.permission !== 'admin') core.setFailed(`${context.actor} is not a repository admin: record-baseline refused`)
+
+      - name: Pull requests, issues, releases, and the plan for branches and tags
+        uses: actions/github-script@v7
+        with:
+          script: await require('./.github/reset/github.js')({ github, context, core })
+
+      - name: Push remote
+        id: remote
+        env:
+          DEPLOY_KEY: ${{ secrets.RESET_DEPLOY_KEY }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$DEPLOY_KEY" ]; then
+            mkdir -p ~/.ssh && printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/reset_key && chmod 600 ~/.ssh/reset_key
+            ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+            echo "url=git@github.com:${{ github.repository }}.git" >> "$GITHUB_OUTPUT"
+            echo "GIT_SSH_COMMAND=ssh -i $HOME/.ssh/reset_key -o IdentitiesOnly=yes" >> "$GITHUB_ENV"
+          else
+            echo "url=https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" >> "$GITHUB_OUTPUT"
+            echo "::warning::RESET_DEPLOY_KEY not set: pushing with the workflow token (fails once rulesets block force pushes)"
+          fi
+
+      - name: Record baseline tags
+        if: inputs.mode == 'record-baseline'
+        env:
+          REMOTE: ${{ steps.remote.outputs.url }}
+        run: |
+          for b in $(jq -r '.branches | keys[]' plan.json); do
+            sha=$(jq -r --arg b "$b" '.branches[$b]' plan.json)
+            git tag -f "baseline/${b//\//-}" "$sha"
+            git push -f "$REMOTE" "refs/tags/baseline/${b//\//-}"
+          done
+
+      - name: Branches and tags back to the baseline
+        if: inputs.mode == 'reset'
+        env:
+          REMOTE: ${{ steps.remote.outputs.url }}
+        run: |
+          refspecs=()
+          for b in $(jq -r '.branches | keys[]' plan.json); do
+            refspecs+=("+$(jq -r --arg b "$b" '.branches[$b]' plan.json):refs/heads/$b")
+          done
+          for r in $(jq -r '.deleteRefs[]' plan.json); do refspecs+=(":$r"); done
+          printf '%s\n' "${refspecs[@]}"
+          git push "$REMOTE" "${refspecs[@]}"
+
+      - name: Rebuild GitHub Pages from the baseline
+        if: inputs.mode == 'reset'
+        env:
+          REMOTE: ${{ steps.remote.outputs.url }}
+        run: |
+          rm -rf site && mkdir site && touch site/.nojekyll
+          for row in $(jq -c '.pages[]' plan.json); do
+            b=$(jq -r .branch <<<"$row"); s=$(jq -r .slug <<<"$row"); sha=$(jq -r .sha <<<"$row")
+            mkdir -p "site/$s" && git archive "$sha" webapp | tar -x -C "site/$s" --strip-components=1
+            jq --arg b "$b" --arg c "${sha::7}" '. + {branch:$b, commit:$c}' "site/$s/version.json" > v.json && mv v.json "site/$s/version.json"
+          done
+          { echo '<!DOCTYPE html><meta charset="utf-8"><title>UiBank Loans - versions</title>'
+            echo '<body style="font-family:Segoe UI,sans-serif;max-width:640px;margin:40px auto"><h1>UiBank Loans: deployed versions</h1><ul>'
+            for d in $(ls -d site/*/ | xargs -n1 basename | sort); do
+              v=$(jq -r '"v" + .version + " · " + (.branch // "") + " · " + (.commit // "")' "site/$d/version.json" 2>/dev/null || echo "")
+              echo "<li><a href=\"$d/\">$d</a> <code>$v</code></li>"
+            done
+            echo '</ul></body>'; } > site/index.html
+          git -C site init -q -b gh-pages && git -C site add -A
+          git -C site commit -q -m "Reset demo: rebuild from the baseline"
+          git -C site push -f "$REMOTE" gh-pages
+          echo "GitHub Pages rebuilt: $(ls site | grep -v index.html | tr '\n' ' ')" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Re-run UiPath Test Cloud on main
+        if: inputs.mode == 'reset' && inputs.run_regression
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'test-cloud.yml', ref: 'main' })
+            await core.summary.addRaw('\nStarted "UiPath Test Cloud" on main.\n').write()
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reset-report-github
+          path: report.github.json
+          if-no-files-found: ignore
+
+  tenant:
+    name: Test Cloud
+    if: github.repository == 'UiPath-LAB-TEC/Testing_Github_DemoKit' && vars.UIPATH_URL != ''
+    needs: github
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the UiPath CLI
+        run: npm install -g @uipath/cli @uipath/test-manager-tool @uipath/maestro-tool @uipath/orchestrator-tool >/dev/null && uip --version
+      - name: Sign in to UiPath Test Cloud
+        env:
+          UIPATH_CLIENT_ID: ${{ secrets.UIPATH_CLIENT_ID }}
+          UIPATH_CLIENT_SECRET: ${{ secrets.UIPATH_CLIENT_SECRET }}
+        run: |
+          uip login --authority "${{ vars.UIPATH_URL }}" --organization "${{ vars.UIPATH_ORG }}" --tenant "${{ vars.UIPATH_TENANT }}" \
+            --client-id env.UIPATH_CLIENT_ID --client-secret env.UIPATH_CLIENT_SECRET --output json > /dev/null && echo "Signed in"
+      - name: Maestro runs, defects, Test Manager items, packages
+        env:
+          MAESTRO_FOLDER_KEY: ${{ vars.MAESTRO_FOLDER_KEY }}
+        run: node .github/reset/tenant.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reset-report-tenant
+          path: report.tenant.json
+          if-no-files-found: ignore
